@@ -3,7 +3,12 @@ name = "harness"
 version = "0.1.0"
 description = "Librería del harness: núcleo, proveedores y capabilities"
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "httpx>=0.28.1",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.3",
+    "pyyaml>=6.0.4",
+]
 
 [build-system]
 requires = ["uv_build>=0.10.4,<0.11"]

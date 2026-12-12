@@ -1,0 +1,10 @@
+# Perfiles de modelo. `locality` es obligatorio: decide si un perfil puede recibir
+# datos privados (ver docs/architecture/privacy-routing.md). Ollama sirve los modelos
+# cloud por el mismo daemon local, así que nunca se deduce de la URL.
+# La URL de Ollama y cualquier credencial van en el entorno (HARNESS_*), no aquí.
+default: standard
+profiles:
+  light:    { model: gemma4:e2b,       locality: local, num_ctx: 8192 }
+  standard: { model: gemma4:e4b,       locality: local, num_ctx: 8192 }
+  fast:     { model: llama3.1:8b,      locality: local, supports_tools: true }
+  cloud:    { model: gemma4:31b-cloud, locality: cloud }
