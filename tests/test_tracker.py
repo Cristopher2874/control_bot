@@ -89,5 +89,8 @@ def test_close_day_pregunta_pendientes_y_cuenta(kernel: Kernel) -> None:
 def test_habito_con_question_y_auto_falla() -> None:
     with pytest.raises(ValidationError):
         Habit.model_validate(
-            {"key": "x", "label": "X", "question": "?", "auto": {"count_log": "meal", "at_least": 1}}
+            {
+                "key": "x", "label": "X", "question": "?",
+                "auto": {"count_log": "meal", "at_least": 1},
+            }
         )

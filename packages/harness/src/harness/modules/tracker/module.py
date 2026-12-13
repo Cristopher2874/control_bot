@@ -2,11 +2,12 @@
 
 import re
 from dataclasses import dataclass
-from functools import partial
 from datetime import date, timedelta
+from functools import partial
 from pathlib import Path
 from typing import Any, Literal
 
+from harness.kernel.events import Event
 from harness.kernel.module import (
     Button,
     CloseContribution,
@@ -17,7 +18,6 @@ from harness.kernel.module import (
     Module,
     Reply,
 )
-from harness.kernel.events import Event
 from harness.kernel.scheduler import Job
 from harness.modules.tracker.habits import Habit, load_habits
 

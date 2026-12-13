@@ -1,8 +1,9 @@
 """``Reply`` del kernel → texto HTML y botones de Telegram."""
 
 from harness.kernel import Button, Reply
-from harness_telegram.telegram_markdown import markdown_to_telegram_html
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, ReplyKeyboardMarkup
+
+from harness_telegram.telegram_markdown import markdown_to_telegram_html
 
 
 def inline_markup(buttons: list[list[Button]]) -> InlineKeyboardMarkup | None:

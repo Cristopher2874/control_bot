@@ -13,8 +13,6 @@ from harness.adapters import build_transcriber
 from harness.config import Settings
 from harness.kernel import Button, Reply, build_kernel
 from harness.ports import TranscriptionError
-from harness_telegram.channel import SKIP, Channel
-from harness_telegram.render import keyboard_markup, render
 from telegram import Update
 from telegram.constants import ParseMode
 from telegram.ext import (
@@ -26,6 +24,9 @@ from telegram.ext import (
     MessageHandler,
     filters,
 )
+
+from harness_telegram.channel import SKIP, Channel
+from harness_telegram.render import keyboard_markup, render
 
 logger = logging.getLogger(__name__)
 

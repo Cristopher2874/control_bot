@@ -6,6 +6,7 @@ Documentación viva del proyecto. Se escribe poco a poco: cada sesión de trabaj
 
 | Carpeta / archivo | Qué contiene | Cuándo se actualiza |
 |---|---|---|
+| [guia-de-usuario.md](guia-de-usuario.md) | **Cómo arrancar y usar el centro de mando** | Al cambiar algo que se usa a diario |
 | [plan.md](plan.md) | **Diseño del rumbo actual** (centro de mando) | Al cambiar el diseño |
 | [learn/](learn/) | Explicación de cada tarea terminada: qué, cómo, por qué, diagramas | Al cerrar cada tarea |
 | [tasks/](tasks/) | **Punto de entrada para implementar.** Tareas por fase, tipo ticket, autocontenidas | Al planear una fase y al cerrar cada tarea |
