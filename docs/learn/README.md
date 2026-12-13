@@ -18,3 +18,4 @@ Una explicación por tarea terminada, escrita por el agente al dejarla En revisi
 | T9.1 | [La API web](T9.1.md) |
 | T9.2 | [La página (Today y Habits)](T9.2.md) |
 | T10.1 | [Notas de voz](T10.1.md) |
+| T10.2 | [El intérprete con respaldo](T10.2.md) |

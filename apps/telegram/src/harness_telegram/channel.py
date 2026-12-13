@@ -100,11 +100,8 @@ class Channel:
         else:
             understood = self.kernel.interpret(text)
             fell_back = understood is None and "journal" in self.kernel.modules
-            if understood is not None:
-                who = understood.module
-            else:
-                who = "fallback_note" if fell_back else None
-            self.kernel.trace("interpret_result", module=who)  # nunca el texto
+            if fell_back:
+                self.kernel.trace("note_fallback")  # nunca el texto
             if understood is not None:
                 intent = replace(understood, source="telegram", ts=ts)
             elif fell_back:

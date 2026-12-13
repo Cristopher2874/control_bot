@@ -37,6 +37,11 @@ web:
   host: 127.0.0.1
   port: 8765
 
+# Texto libre (T10.2): primero las reglas; si no entienden, un modelo local de Ollama.
+# Si nadie entiende, se guarda como nota. Para usar solo reglas: [rules].
+interpreter: [rules, ollama]
+interpreter_profile: fast   # perfil de config/models.yaml; tiene que ser local
+
 # Notas de voz (T10.1), en local con whisper.cpp. Apunta a los modelos que ya existen.
 transcriber:
   use: whisper_cpp

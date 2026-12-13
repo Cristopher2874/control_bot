@@ -14,6 +14,7 @@ from harness.kernel.module import (
     CloseContribution,
     Command,
     Intent,
+    IntentSpec,
     Module,
     Reply,
 )
@@ -68,6 +69,26 @@ class JournalModule(Module):
             note = groups[-1].strip() or None
             return Intent(self.name, "log", key=key, note=note)
         return None
+
+    def intents(self) -> list[IntentSpec]:
+        return [
+            IntentSpec(self.name, "log", ("wake",), "none", "The user just woke up."),
+            IntentSpec(
+                self.name, "log", ("meal",), "none",
+                "The user ate something; note says which meal and what.",
+            ),
+            IntentSpec(
+                self.name, "log", ("idea",), "none",
+                "Only when the user proposes an idea, plan or project to try "
+                "('idea:', 'what if', 'I could build...'); note is the idea. "
+                "A remark about something that happened is not an idea.",
+                needs_note=True,
+            ),
+            IntentSpec(
+                self.name, "log", ("mood",), "int1_5",
+                "Only when the user rates their mood with a number.",
+            ),
+        ]
 
     def handle(self, intent: Intent) -> Reply | None:
         match intent.action:
@@ -127,18 +148,19 @@ class JournalModule(Module):
     def _confirm(self, event: Event) -> Reply:
         later_note = Intent(self.name, "annotate", value=event.id)
         ask = "Add a note, or /skip." if event.note is None else None
+        saved = f" Note: {event.note}" if event.note else ""  # para corregir si se entendió mal
         match event.key:
             case "wake":
                 return Reply(f"Good morning. Woke up at {event.value}.")
             case "meal":
                 n = sum(1 for e in self._events(event.day) if e.key == "meal")
-                text = f"Meal {n} logged." + (f" {ask}" if ask else "")
+                text = f"Meal {n} logged.{saved}" + (f" {ask}" if ask else "")
                 return Reply(text, awaiting=later_note if ask else None)
             case "mood":
-                text = f"Mood {event.value} saved." + (f" {ask}" if ask else "")
+                text = f"Mood {event.value} saved.{saved}" + (f" {ask}" if ask else "")
                 return Reply(text, awaiting=later_note if ask else None)
             case "idea":
-                return Reply("Idea saved.")
+                return Reply(f"Idea saved.{saved}")
         return Reply("Note saved.")
 
     def _annotate(self, intent: Intent) -> Reply:

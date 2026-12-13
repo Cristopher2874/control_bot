@@ -13,6 +13,7 @@ from harness.kernel.module import (
     Command,
     Ctx,
     Intent,
+    IntentSpec,
     Module,
     Reply,
 )
@@ -102,6 +103,22 @@ class TrackerModule(Module):
             value=answer.lower() in YES_WORDS,
             note=note.strip() or None,
         )
+
+    def intents(self) -> list[IntentSpec]:
+        asked = [h for h in self.habits if not h.is_auto]
+        if not asked:
+            return []
+        habits = "; ".join(f"{h.key} = {h.question}" for h in asked)
+        return [
+            IntentSpec(
+                self.name,
+                "check",
+                tuple(h.key for h in asked),
+                "bool",
+                "The user says whether they did a habit (true) or not (false); "
+                f"a reason goes in note. Habits: {habits}",
+            )
+        ]
 
     def handle(self, intent: Intent) -> Reply | None:
         if intent.action == "show":

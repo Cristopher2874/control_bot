@@ -5,6 +5,7 @@ lista ``modules:`` en ``config/app.yaml``. ``build_kernel`` es el composition ro
 lugar que junta el kernel con el registro real de módulos.
 """
 
+import time
 from collections.abc import Callable, Mapping
 from datetime import datetime
 from pathlib import Path
@@ -21,6 +22,7 @@ from harness.kernel.scheduler import Job, Scheduler
 from harness.kernel.store import EventStore, JsonlEventStore
 from harness.kernel.telemetry import Tracer
 from harness.ports.assistant import Assistant
+from harness.ports.interpreter import Interpreter, InterpretError
 
 Registry = Mapping[str, type[Module]]
 
@@ -64,6 +66,10 @@ class Kernel:
             self.modules[name] = module
             self.bus.subscribe(name, module.on_event)
         self.bus.subscribe("day", self.guard.on_event)
+        # Import tardío: adapters importa al kernel. build_kernel pone la cadena de la config.
+        from harness.adapters.rules_interpreter import RulesInterpreter
+
+        self.interpreters: list[Interpreter] = [RulesInterpreter(self.modules)]
         tracer("kernel_started", modules=list(self.modules))
 
     @classmethod
@@ -126,9 +132,24 @@ class Kernel:
         return module.handle(intent)
 
     def interpret(self, text: str) -> Intent | None:
-        """Prueba las reglas de cada módulo, en el orden de ``modules:``."""
-        for module in self.modules.values():
-            intent = module.parse(text)
+        """Recorre la cadena de intérpretes; el primero que entienda gana."""
+        specs = [spec for module in self.modules.values() for spec in module.intents()]
+        today = self.days.today()
+        for interpreter in self.interpreters:
+            started = time.perf_counter()
+            intent: Intent | None = None
+            try:
+                intent = interpreter.interpret(text, specs, today)
+                outcome = "ok" if intent is not None else "none"
+            except InterpretError:
+                outcome = "invalid"
+            self.trace(  # nunca el texto
+                "interpret_result",
+                interpreter=interpreter.name,
+                outcome=outcome,
+                module=intent.module if intent is not None else None,
+                ms=round((time.perf_counter() - started) * 1000),
+            )
             if intent is not None:
                 return intent
         return None
@@ -144,11 +165,13 @@ class Kernel:
 def build_kernel(settings: Settings | None = None) -> Kernel:
     """Composition root: arma el kernel real con la config del repo y los módulos disponibles."""
     # Imports tardíos: el kernel no depende de los módulos ni de los adaptadores concretos.
-    from harness.adapters import build_assistant
+    from harness.adapters import build_assistant, build_interpreters
     from harness.modules import AVAILABLE
 
     settings = settings or Settings()
     config = load_app_config(settings.config_dir / "app.yaml")
-    return Kernel.from_config(
+    kernel = Kernel.from_config(
         settings.config_dir, registry=AVAILABLE, assistant=build_assistant(config)
     )
+    kernel.interpreters = build_interpreters(config, settings, kernel.modules)
+    return kernel

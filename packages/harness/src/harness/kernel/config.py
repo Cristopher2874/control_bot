@@ -96,6 +96,8 @@ class AppConfig(BaseModel):
     assistant_gui: AssistantGuiConfig = AssistantGuiConfig()
     web: WebConfig = WebConfig()
     transcriber: TranscriberConfig | None = None  # sin esto, las notas de voz se rechazan
+    interpreter: list[Literal["rules", "ollama"]] = ["rules"]  # cadena, en orden (T10.2)
+    interpreter_profile: str = "fast"  # perfil local de models.yaml para "ollama"
 
     @field_validator("timezone")
     @classmethod

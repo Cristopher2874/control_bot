@@ -7,7 +7,7 @@ que necesita: todos tienen una versión por defecto que no hace nada.
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date, datetime
-from typing import Any, ClassVar
+from typing import Any, ClassVar, Literal
 
 from harness.kernel.config import AppConfig
 from harness.kernel.days import DayBook
@@ -56,6 +56,18 @@ class Intent:
     source: Source = "system"
     ts: datetime | None = None
     day: date | None = None  # forzar el día (al cerrar un día anterior); si no, sale de ts
+
+
+@dataclass(frozen=True)
+class IntentSpec:
+    """Algo que un módulo entiende, descrito para que un modelo pueda producirlo."""
+
+    module: str
+    action: str
+    keys: tuple[str, ...]
+    value: Literal["bool", "int1_5", "none"]
+    description: str  # en inglés: va en el prompt
+    needs_note: bool = False  # sin nota no hay nada que guardar
 
 
 @dataclass(frozen=True)
@@ -138,6 +150,10 @@ class Module:
     def parse(self, text: str) -> Intent | None:
         """Reglas deterministas para entender texto libre."""
         return None
+
+    def intents(self) -> list[IntentSpec]:
+        """Lo que un intérprete con modelo puede pedirle a este módulo (T10.2)."""
+        return []
 
     def handle(self, intent: Intent) -> Reply | None:
         """Atiende un intent dirigido a este módulo."""

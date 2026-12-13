@@ -45,7 +45,7 @@ Rumbo actual: centro de mando, fases 6 a 13 ([plan](../plan.md)). Las fases 2 a 
 | [T9.2](fase-9-pagina/T9.2-front-today-y-heatmap.md) | Front: Today y Heatmap | T9.1 | Hecha |
 | **Fase 10: voz e intérprete** | | | |
 | [T10.1](fase-10-voz-interprete/T10.1-voz-con-whisper.md) | Notas de voz con whisper.cpp | T7.2 | En revisión |
-| [T10.2](fase-10-voz-interprete/T10.2-interprete-con-respaldo.md) | Intérprete de texto libre con respaldo | T10.1 | Pendiente |
+| [T10.2](fase-10-voz-interprete/T10.2-interprete-con-respaldo.md) | Intérprete de texto libre con respaldo | T10.1 | En revisión |
 | **Fase 11: metas** | | | |
 | [T11.1](fase-11-metas/T11.1-modulo-goals.md) | Módulo goals | T9.2 | Pendiente |
 | **Fase 12: agenda** | | | |
