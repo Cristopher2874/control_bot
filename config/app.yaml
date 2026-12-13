@@ -3,7 +3,7 @@
 timezone: America/Mexico_City
 day_starts_at: "04:00"   # entre comillas: sin ellas YAML lo lee como número
 data_dir: .harness
-modules: [tracker, journal, goals, agenda]  # módulos activos, en orden; el registro está en harness/modules
+modules: [tracker, journal, goals, agenda, finances]  # módulos activos, en orden; el registro está en harness/modules
 module_config:           # config de cada módulo
   tracker:
     habits_file: config/habits.yaml
@@ -12,6 +12,9 @@ module_config:           # config de cada módulo
   agenda:
     max_replans_per_day: 3   # "no" a un hábito con reschedule: true → Claude reacomoda hoy
     replan_prompt: config/prompts/replan.md
+  finances:                  # solo web, solo lectura (T14.1). Valores en .env, nunca aquí.
+    key_file: ${HARNESS_GOOGLE_SHEETS_KEY:-}
+    sheet: ${HARNESS_GOOGLE_SHEETS_ID:-}
 
 # Quién escribe la daily al cerrar el día (T8.1): outbox_only (solo guarda el prompt)
 # o claude_desktop_gui (abre Claude Desktop y pega el prompt).
