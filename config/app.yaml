@@ -3,12 +3,15 @@
 timezone: America/Mexico_City
 day_starts_at: "04:00"   # entre comillas: sin ellas YAML lo lee como número
 data_dir: .harness
-modules: [tracker, journal, goals]  # módulos activos, en orden; el registro está en harness/modules
+modules: [tracker, journal, goals, agenda]  # módulos activos, en orden; el registro está en harness/modules
 module_config:           # config de cada módulo
   tracker:
     habits_file: config/habits.yaml
   journal:
     mood_ask_at: "15:00"     # si a esta hora no hay ánimo, lo pregunta
+  agenda:
+    max_replans_per_day: 3   # "no" a un hábito con reschedule: true → Claude reacomoda hoy
+    replan_prompt: config/prompts/replan.md
 
 # Quién escribe la daily al cerrar el día (T8.1): outbox_only (solo guarda el prompt)
 # o claude_desktop_gui (abre Claude Desktop y pega el prompt).
@@ -21,6 +24,17 @@ assistant_gui:
   new_chat_hotkey: [ctrl, n]
   new_chat_wait_s: 2
   paste_wait_s: 1
+  # Leer la respuesta (T12.1). Calibra con: uv run harness assistant-test
+  poll_s: 10
+  reply_timeout_s: 300
+  scroll_hotkey: []         # vacío: rueda del mouse en el centro de la pantalla
+  copy_hotkey: []           # atajo que copia la última respuesta, si Claude Desktop lo tiene
+  # Arrastrar de arriba a abajo sobre el chat y ctrl+c. Fracciones de la pantalla (o píxeles).
+  # Calibrado con: uv run python lab/experiments/gui_copy_calibrate.py
+  copy_drag_start: [0.30, 0.20]
+  copy_drag_end: [0.90, 0.79]
+  copy_drag_duration_s: 0.6
+  copy_button_image:        # alternativa: captura del botón "copiar" (necesita Pillow)
 
 # Que el día se cierre (T8.2). Horas entre comillas.
 close_alert_at: "23:00"     # si no cerraste, alerta con Close now / Remind me in 1h / Tomorrow morning

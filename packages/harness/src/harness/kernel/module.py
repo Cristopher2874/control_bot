@@ -90,7 +90,10 @@ class CloseContribution:
 
 @dataclass
 class Ctx:
-    """Lo que el kernel le presta a cada módulo. ``notifier`` llega con Telegram (T7.1)."""
+    """Lo que el kernel le presta a cada módulo.
+
+    ``notifier`` llega con Telegram (T7.1); ``assistant``, si el kernel tiene uno (T12.1).
+    """
 
     store: EventStore
     days: DayBook
@@ -98,6 +101,7 @@ class Ctx:
     record: Callable[[Event], Event]
     trace: Tracer
     notifier: Any = None
+    assistant: Any = None
 
     def now(self) -> datetime:
         return self.days.now()

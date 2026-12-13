@@ -32,6 +32,17 @@ class AssistantGuiConfig(BaseModel):
     new_chat_hotkey: list[str] = ["ctrl", "n"]
     new_chat_wait_s: float = 2.0
     paste_wait_s: float = 1.0
+    # Leer la respuesta (T12.1). Calibra con ``harness assistant-test``.
+    poll_s: float = 10.0
+    reply_timeout_s: float = 300.0
+    scroll_hotkey: list[str] = []  # vacío: rueda del mouse en el centro de la pantalla
+    copy_hotkey: list[str] = []  # atajo que copia la última respuesta, si existe
+    # O arrastrar sobre el chat y ctrl+c: fracciones de la pantalla (0-1) o píxeles.
+    copy_drag_start: tuple[float, float] | None = None
+    copy_drag_end: tuple[float, float] | None = None
+    copy_drag_duration_s: float = 0.6
+    copy_button_image: Path | None = None  # o una captura del botón "copiar" (Pillow)
+    copy_wait_s: float = 0.5
 
 
 WHISPER_MODELS = {

@@ -5,16 +5,19 @@
     harness log meal oatmeal with banana
     harness log mood 4 tired but ok
     harness close --dry-run
+    harness assistant-test
 """
 
 import argparse
 import io
 import sys
+import time
 from dataclasses import replace
 from datetime import date
 
 from harness.adapters import OutboxOnlyAssistant
 from harness.kernel import DayClosedError, Intent, Kernel, build_kernel
+from harness.kernel.assist import ask_assistant
 
 YES = {"yes", "y"}
 
@@ -35,7 +38,28 @@ def _parser() -> argparse.ArgumentParser:
     close.add_argument(
         "--dry-run", action="store_true", help="only save the prompt; do not send or close"
     )
+    sub.add_parser(
+        "assistant-test", help="send 'Reply with the word ok' to Claude Desktop and read it back"
+    )
     return parser
+
+
+def _assistant_test(kernel: Kernel) -> int:
+    """Calibración de ``assistant_gui``: manda un prompt corto e imprime qué volvió y cuándo."""
+    assistant = kernel.ctx.assistant
+    if assistant is None or assistant.name != "claude_desktop_gui":
+        print("Set 'assistant: claude_desktop_gui' in config/app.yaml first.")
+        return 1
+    print("Sending 'Reply with the word ok'. Don't touch the mouse or keyboard...")
+    started = time.monotonic()
+    result = ask_assistant(assistant, "Reply with the word ok", kernel.trace)
+    seconds = time.monotonic() - started
+    print(f"ok={result.ok} sent={result.sent} copy attempts={result.attempts} time={seconds:.1f}s")
+    if result.text is not None:
+        print(f"reply: {result.text!r}")
+    else:
+        print(f"error: {result.error}")
+    return 0 if result.ok and (result.text or "").strip(" .\n").lower() == "ok" else 1
 
 
 def _close(kernel: Kernel, day: date | None, dry_run: bool) -> int:
@@ -69,6 +93,8 @@ def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     kernel = build_kernel()
 
+    if args.command == "assistant-test":
+        return _assistant_test(kernel)
     if args.command == "close":
         return _close(kernel, args.day, args.dry_run)
     module = "journal" if args.command == "log" else "tracker"

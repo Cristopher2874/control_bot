@@ -4,7 +4,6 @@ No guarda estado propio: cada paso recalcula las preguntas desde los eventos. Re
 pregunta es un intent normal que guarda un evento; el siguiente paso ya no la verá.
 """
 
-import time
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -13,6 +12,7 @@ from typing import TYPE_CHECKING, Any
 
 import yaml
 
+from harness.kernel.assist import ask_assistant
 from harness.kernel.module import Reply
 from harness.kernel.vault_watch import WATCH_MINUTES, mtime, watch_in_background
 from harness.ports.assistant import Assistant
@@ -98,19 +98,18 @@ class DayCloser:
         path = self.save_outbox(day, prompt)  # siempre antes de enviar
         daily = self.vault_dir / "Daily" / f"{day.isoformat()}.md" if self.vault_dir else None
         before = mtime(daily) if daily else None
-        started = time.monotonic()
-        result = self.assistant.send(prompt)
-        self.kernel.trace(
-            "assistant_sent",
-            adapter=self.assistant.name,
-            ok=result.ok,
-            duration_ms=round((time.monotonic() - started) * 1000),
-        )
-        if not result.ok:
+        result = ask_assistant(self.assistant, prompt, self.kernel.trace, expect_reply=True)
+        if not (result.ok or result.sent):
             text = f"Could not send to the assistant: {result.error}\nPrompt saved at {path}"
             return CloseStep(day, Reply(text))
         self.kernel.days.set_state(day, "closed")
-        text = f"Day closed{self._score(day)} · sent to Claude"
+        if result.ok and result.text:
+            lines = [line for line in result.text.splitlines() if line.strip()]
+            confirmation = f"\n{lines[-1].strip()}" if lines else ""
+            text = f"Day closed{self._score(day)} · written by Claude{confirmation}"
+            return CloseStep(day, Reply(text), closed=True)
+        # Enviado, pero sin respuesta: se vigila si la daily cambia (T8.2).
+        text = f"Day closed{self._score(day)} · sent (no confirmation)"
         notifier = self.kernel.ctx.notifier
         if daily is not None and notifier is not None:
             watch_in_background(daily, before, lambda ok: notifier.send(_written(day, ok)))

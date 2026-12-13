@@ -90,6 +90,7 @@ class Kernel:
         tracer = Tracer(data_dir / "traces", clock=days.now)
         kernel = cls(config, store, days, tracer, registry)
         if assistant is not None:
+            kernel.ctx.assistant = assistant
             kernel.closer = DayCloser(
                 kernel, assistant, config_dir / "prompts" / "close_day.md", data_dir / "outbox",
                 vault_dir=config.vault_dir,
