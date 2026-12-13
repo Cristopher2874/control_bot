@@ -12,4 +12,4 @@ Cada archivo registra una decisión de arquitectura: el contexto, lo que se deci
 | [0006](0006-cli-primero.md) | CLI primero, Telegram como adaptador | Reemplazado parcialmente por 0009 | 2026-11-21 |
 | [0007](0007-nucleo-con-modulos-enchufables.md) | Núcleo con módulos enchufables | Aceptado | 2026-12-12 |
 | [0008](0008-eventos-en-jsonl-y-claude-escribe-el-vault.md) | Eventos en JSONL; Claude escribe el vault | Aceptado | 2026-12-12 |
-| [0009](0009-claude-como-asistente-intercambiable.md) | Claude como asistente intercambiable | Aceptado | 2026-12-12 |
+| [0009](0009-claude-como-asistente-intercambiable.md) | Claude Desktop por GUI como asistente intercambiable | Aceptado | 2026-12-12 |

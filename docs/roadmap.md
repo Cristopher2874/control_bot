@@ -71,7 +71,7 @@ Cada fase deja algo que ya se puede usar. Marca las casillas al avanzar y enlaza
 
 ## Fase 12: agenda que se ajusta
 
-- [ ] Adaptador `claude_cli` y módulo `agenda` que reacciona a eventos
+- [ ] El adaptador de Claude Desktop lee la respuesta (copiar del chat); módulo `agenda` que reacciona a eventos
 - [ ] Todoist y Calendar en Today
 
 **Terminado cuando:** "no gym" produce un mensaje con la agenda reacomodada.

@@ -227,9 +227,9 @@ El prompt también se guarda en `.harness/outbox/` para revisarlo o reenviarlo s
 
 | Puerto | Adaptador hoy | Después | Por qué |
 |---|---|---|---|
-| `Assistant` | `claude_desktop_gui`: pyautogui abre Claude Desktop, pega el prompt y da Enter | `claude_cli` (`claude -p`), que devuelve la respuesta | Reutiliza la skill y los conectores de Claude sin reinventar la escritura a Obsidian ([ADR-0009](decisions/0009-claude-como-asistente-intercambiable.md)) |
+| `Assistant` | `claude_desktop_gui`: pyautogui abre Claude Desktop, pega el prompt y da Enter | El mismo adaptador lee la respuesta: baja al final, pulsa *copiar* y lee el portapapeles (fase 12). Dexter como última opción | Reutiliza la skill y los conectores de Claude Desktop sin reinventar la escritura a Obsidian, y no depende de tener Claude Code en el plan ([ADR-0009](decisions/0009-claude-como-asistente-intercambiable.md)) |
 | `Transcriber` | `whisper_cpp` con `small`, en inglés | `turbo` si la calidad no alcanza | Ya instalado en `video-edit-tool`. ~11 s por cada 30 s de audio en CPU |
-| `Interpreter` | Reglas → Ollama (`gemma4:e4b`, salida con JSON schema) | `claude_cli` como respaldo | La salida de cualquier modelo se valida contra el esquema antes de guardar |
+| `Interpreter` | Reglas → Ollama (`gemma4:e4b`, salida con JSON schema) | — | La salida de cualquier modelo se valida contra el esquema antes de guardar |
 | `Notifier` | Telegram | — | Para que los módulos y recordatorios te escriban |
 
 Se acepta que los datos de este flujo pasen por Claude. El proveedor se puede cambiar en la config cuando haya un modelo local con capacidad suficiente.
@@ -263,7 +263,7 @@ Cada fase deja algo usable. Las fases 2 a 5 del plan anterior quedan en pausa ([
 | 9. Página | API FastAPI y front con Today y Heatmap | Abrirla en casa |
 | 10. Voz e intérprete | Whisper y texto libre con Ollama validado | Notas de voz desde el gym |
 | 11. Metas | Lectura de metas del vault y página Goals | Ver el % de cada meta |
-| 12. Agenda | `claude_cli`, módulo `agenda`, Todoist y Calendar | "No gym" → agenda reacomodada en Telegram |
+| 12. Agenda | Respuesta de Claude por GUI, módulo `agenda`, Todoist y Calendar | "No gym" → agenda reacomodada en Telegram |
 | 13. Acceso remoto | Tailscale | La página desde el celular, fuera de casa |
 
 ## Metas en Obsidian
@@ -290,7 +290,7 @@ El % de una meta es: casillas marcadas bajo `## Milestones` ÷ total. El prompt 
 ## Riesgos aceptados
 
 - **La PC de casa debe estar encendida, desbloqueada y con Claude Desktop disponible** para el adaptador GUI. Me encargo de dejarla así. Si el cierre falla, el prompt queda en `.harness/outbox/` y el día sigue abierto.
-- **El adaptador GUI no recibe respuesta.** Sirve para escribir el diario, no para la agenda. Por eso la fase 12 agrega `claude_cli`.
+- **Leer la respuesta por GUI es frágil.** Depende del diseño de Claude Desktop (botón de copiar, tiempos). Se calibra en la config, tiene tiempo máximo y, si falla, el bot avisa. Las llamadas van en fila porque la pantalla es una sola. Si resulta demasiado frágil, la última opción es un adaptador con Dexter.
 - **El skill nocturno escribe la daily completa.** El prompt de cierre le pide conservar lo que ya exista en la nota y escribir el frontmatter.
 - **Whisper se equivoca con ruido.** El bot responde "Heard: …" para que lo veas y corrijas.
 - **Sin sincronización robusta:** todo vive en la PC de casa. Telegram guarda los mensajes unas 24 h si la PC estaba apagada, y se procesan con la fecha en que los mandé.
@@ -303,4 +303,5 @@ El % de una meta es: casillas marcadas bajo `## Milestones` ÷ total. El prompt 
 - **Agent loop con tools para registrar hábitos:** es un flujo fijo; un agente solo agrega formas de fallar.
 - **Webhooks de Telegram:** necesitan una URL pública. Se usa polling.
 - **faster-whisper:** dependencias pesadas, cuando whisper.cpp ya está instalado y medido.
+- **`claude -p` para obtener respuestas:** depende de tener Claude Code en el plan; si bajo de plan, se rompe. La GUI usa lo que ya funciona en Claude Desktop.
 - **CLI de chat (T1.3) antes de esto:** el chat con Ollama ya lo tengo resuelto por fuera.

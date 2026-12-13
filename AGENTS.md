@@ -36,7 +36,7 @@ Workspace de uv: `packages/harness` (kernel, puertos, adaptadores y módulos), `
 
 - Secretos solo por variables de entorno o `.env` (nunca en el código, en YAML versionado ni en prompts). `.env`, `.harness/` (eventos, trazas, outbox) y bases de datos locales no se versionan.
 - **Telegram:** solo el `chat_id` de `HARNESS_TELEGRAM_CHAT_ID` puede usar el bot. Cualquier otro update se ignora sin responder, antes de cualquier otra lógica.
-- **Los mensajes nunca ejecutan comandos en la PC.** Un mensaje solo puede producir eventos y respuestas. Las únicas acciones sobre la PC son las del puerto `Assistant` (abrir Claude y pegar un prompt armado por el kernel) y la transcripción con un ejecutable fijo de la config, siempre con lista de argumentos, nunca con shell.
+- **Los mensajes nunca ejecutan comandos en la PC.** Un mensaje solo puede producir eventos y respuestas. Las únicas acciones sobre la PC son las del puerto `Assistant` (abrir Claude Desktop, pegar un prompt armado por el kernel y copiar su respuesta) y la transcripción con un ejecutable fijo de la config, siempre con lista de argumentos, nunca con shell.
 - **La salida de cualquier modelo se valida contra un esquema Pydantic antes de guardarse.** Si no valida, se intenta con el siguiente intérprete o se guarda el texto como nota.
 - **Python no escribe en el vault de Obsidian** (ADR-0008); solo lo lee.
 - La web escucha solo en `127.0.0.1` hasta la fase 13.

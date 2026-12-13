@@ -20,7 +20,7 @@ Revisar el plan anterior y reorientar el proyecto hacia un centro de mando perso
 ## Decisiones
 
 - Prioridad: centro de mando antes que computer use.
-- Python no escribe en Obsidian; Claude lo hace al cerrar el día, primero con pyautogui sobre Claude Desktop y después con `claude -p`.
+- Python no escribe en Obsidian; Claude Desktop lo hace al cerrar el día, controlado con pyautogui. Para leer respuestas (agenda), el mismo adaptador baja al final del chat y usa el botón de copiar. **Sin `claude -p`**: depende del plan de Claude Code. Dexter (modelo local de visión y acción) queda como última opción si la GUI es demasiado frágil.
 - Los datos de este flujo pueden pasar por Claude (excepción a ADR-0003).
 - Hábitos genéricos de sí o no: 3 comidas (automático), dormir antes de las 22, gym, lectura, escritura en francés, bloque de estudio y bloque personal.
 - Todo en inglés. El día se cierra en la noche; si se olvida, alerta con opciones (cerrar, en 1 h, mañana).
@@ -30,7 +30,7 @@ Revisar el plan anterior y reorientar el proyecto hacia un centro de mando perso
 ## Problemas y aprendizajes
 
 - La telaraña era una buena intuición, pero la imagen correcta es una rueda con rayos: los módulos no se conectan entre sí, solo al centro.
-- `claude -p` todavía no tiene el MCP de Obsidian ni Calendar configurados. Por eso el cierre arranca con el adaptador GUI.
+- Se prefirió la GUI sobre `claude -p` porque el flujo ya existe en Claude Desktop y no depende del plan.
 
 ## Prompt para preparar las metas
 
@@ -58,5 +58,5 @@ Write everything in English. Do not touch Daily/ notes or any note I did not con
 ## Pendiente
 
 - [ ] Empezar T6.1.
-- [ ] Preparar las metas con el prompt de arriba (antes de T11.1).
+- [ ] Preparar las metas con el prompt de arriba (antes de T11.1). En curso: el usuario ya está trabajando en ellas en Claude Desktop.
 - [ ] Dejar la PC sin bloqueo ni suspensión para el adaptador GUI (antes de T8.1).

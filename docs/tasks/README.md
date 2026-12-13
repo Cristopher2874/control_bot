@@ -49,7 +49,7 @@ Rumbo actual: centro de mando, fases 6 a 13 ([plan](../plan.md)). Las fases 2 a 
 | **Fase 11: metas** | | | |
 | [T11.1](fase-11-metas/T11.1-modulo-goals.md) | Módulo goals | T9.2 | Pendiente |
 | **Fase 12: agenda** | | | |
-| [T12.1](fase-12-agenda/T12.1-claude-cli-y-modulo-agenda.md) | Adaptador claude_cli y módulo agenda | T11.1 | Pendiente |
+| [T12.1](fase-12-agenda/T12.1-respuesta-gui-y-modulo-agenda.md) | Respuesta de Claude por GUI y módulo agenda | T11.1 | Pendiente |
 | [T12.2](fase-12-agenda/T12.2-todoist-y-calendar-en-today.md) | Todoist y Calendar en Today | T12.1 | Pendiente |
 | **Fase 13: acceso remoto** | | | |
 | [T13.1](fase-13-acceso-remoto/T13.1-tailscale.md) | Acceso remoto con Tailscale | T9.2 | Pendiente |
