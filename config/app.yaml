@@ -30,3 +30,8 @@ weekly_review_at: "20:00"   # domingo
 check_every_minutes: 5      # cada cuánto se revisa si toca un recordatorio (llegan hasta 5 min tarde)
 # Solo lectura: avisa por Telegram cuando Claude ya escribió Daily/<día>.md.
 vault_dir: C:/Users/Gokus/OneDrive/Documents/SecondBrain
+
+# Página local (T9.1). Solo 127.0.0.1: nadie fuera de esta PC puede conectarse.
+web:
+  host: 127.0.0.1
+  port: 8765

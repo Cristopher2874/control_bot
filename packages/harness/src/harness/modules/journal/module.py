@@ -9,7 +9,6 @@ from datetime import date, time
 from typing import Any
 
 from harness.kernel.events import Event
-from harness.kernel.scheduler import Job
 from harness.kernel.module import (
     Button,
     CloseContribution,
@@ -18,6 +17,7 @@ from harness.kernel.module import (
     Module,
     Reply,
 )
+from harness.kernel.scheduler import Job
 
 KEYS = ("wake", "meal", "idea", "mood", "note")
 MEAL_WORDS = ("breakfast", "lunch", "dinner")
@@ -87,10 +87,11 @@ class JournalModule(Module):
 
     # --- acciones -------------------------------------------------------------------
 
-    def _log(self, intent: Intent) -> Reply:
+    def log(self, intent: Intent) -> Event:
+        """Valida y guarda un registro. ``ValueError`` si no es válido (Telegram y web)."""
         key = intent.key
         if key not in KEYS:
-            return Reply(f"Unknown journal entry: {key}. Use one of: {', '.join(KEYS)}.")
+            raise ValueError(f"Unknown journal entry: {key}. Use one of: {', '.join(KEYS)}.")
         ts = (intent.ts or self.ctx.now()).astimezone(self.ctx.config.tz)
         value: Any = None
         if key == "wake":
@@ -98,15 +99,30 @@ class JournalModule(Module):
         elif key == "mood":
             mood = intent.value
             if isinstance(mood, bool) or not isinstance(mood, int) or not 1 <= mood <= 5:
-                return Reply("Mood must be a number from 1 to 5.", buttons=mood_buttons())
+                raise ValueError("Mood must be a number from 1 to 5.")
             value = mood
         elif key in ("idea", "note") and not intent.note:
-            return Reply(f"Empty {key}: nothing saved.")
+            raise ValueError(f"Empty {key}: nothing saved.")
 
         event = self.ctx.event(self.name, "log", key, value=value, note=intent.note,
                                source=intent.source, ts=intent.ts, day=intent.day)
-        self.ctx.record(event)
+        return self.ctx.record(event)
+
+    def _log(self, intent: Intent) -> Reply:
+        try:
+            event = self.log(intent)
+        except ValueError as error:
+            buttons = mood_buttons() if intent.key == "mood" else []
+            return Reply(str(error), buttons=buttons)
         return self._confirm(event)
+
+    def router(self) -> Any:
+        from harness.modules.journal.api import build_router  # FastAPI solo si hay web
+
+        return build_router(self)
+
+    def events(self, day: date) -> list[Event]:
+        return sorted(self._events(day), key=lambda e: e.ts)
 
     def _confirm(self, event: Event) -> Reply:
         later_note = Intent(self.name, "annotate", value=event.id)

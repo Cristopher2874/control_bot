@@ -23,6 +23,25 @@ class AssistantGuiConfig(BaseModel):
     paste_wait_s: float = 1.0
 
 
+LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
+
+
+class WebConfig(BaseModel):
+    """La página local (T9.1). Solo escucha en la propia PC hasta la fase 13."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    host: str = "127.0.0.1"
+    port: int = 8765
+
+    @field_validator("host")
+    @classmethod
+    def _solo_local(cls, value: str) -> str:
+        if value not in LOOPBACK_HOSTS:
+            raise ValueError(f"web.host debe ser local ({', '.join(sorted(LOOPBACK_HOSTS))})")
+        return value
+
+
 class AppConfig(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
@@ -39,6 +58,7 @@ class AppConfig(BaseModel):
     weekly_review_at: time = time(20, 0)
     check_every_minutes: int = 5  # cada cuánto el scheduler revisa si toca un recordatorio
     assistant_gui: AssistantGuiConfig = AssistantGuiConfig()
+    web: WebConfig = WebConfig()
 
     @field_validator("timezone")
     @classmethod

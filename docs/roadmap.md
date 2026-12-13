@@ -9,7 +9,7 @@ Cada fase deja algo que ya se puede usar. Marca las casillas al avanzar y enlaza
 | 1. Base | T1.1–T1.2 | Hecha (T1.3 y T1.4 absorbidas, ver abajo) | |
 | **6. Núcleo modular** | T6.1–T6.2 | Hecha | [2026-12-12](sessions/2026-12-12-centro-de-mando.md) |
 | **7. Telegram** | T7.1–T7.2 | Hecha | [2026-12-12](sessions/2026-12-12-centro-de-mando.md) |
-| **8. Cierre del día** | T8.1–T8.2 | Pendiente | |
+| **8. Cierre del día** | T8.1–T8.2 | Hecha | [2026-12-12](sessions/2026-12-12-centro-de-mando.md) |
 | **9. Página** | T9.1–T9.2 | Pendiente | |
 | **10. Voz e intérprete** | T10.1–T10.2 | Pendiente | |
 | **11. Metas** | T11.1 | Pendiente | |

@@ -1,0 +1,22 @@
+[project]
+name = "harness-web"
+version = "0.1.0"
+description = "API web local del centro de mando"
+requires-python = ">=3.13"
+dependencies = [
+    "harness",
+    "uvicorn>=0.56.0",
+]
+
+[project.scripts]
+harness-web = "harness_web.main:main"
+
+[tool.uv.sources]
+harness = { workspace = true }
+
+[tool.uv.build-backend]
+module-name = "harness_web"
+
+[build-system]
+requires = ["uv_build>=0.10.4,<0.11"]
+build-backend = "uv_build"

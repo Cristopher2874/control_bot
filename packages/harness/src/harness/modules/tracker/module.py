@@ -1,8 +1,8 @@
 """Módulo tracker: hábitos de sí o no, su estado del día y su aporte al cierre."""
 
 import re
-from functools import partial
 from dataclasses import dataclass
+from functools import partial
 from datetime import date, timedelta
 from pathlib import Path
 from typing import Any, Literal
@@ -110,6 +110,11 @@ class TrackerModule(Module):
             return self._check(intent)
         return None
 
+    def router(self) -> Any:
+        from harness.modules.tracker.api import build_router  # FastAPI solo si hay web
+
+        return build_router(self)
+
     def _show(self) -> Reply:
         day = self.ctx.days.today()
         statuses = self.status(day)
@@ -121,19 +126,27 @@ class TrackerModule(Module):
         buttons = [_yes_no_buttons(h) for h in self.pending(day)]
         return Reply("\n".join(lines), buttons=buttons)
 
-    def _check(self, intent: Intent) -> Reply:
+    def check(self, intent: Intent) -> Event:
+        """Valida y guarda una respuesta. ``ValueError`` si no es válida (Telegram y web)."""
         habit = self._by_key.get(intent.key or "")
         if habit is None:
-            return Reply(f"Unknown habit: {intent.key}")
+            raise ValueError(f"Unknown habit: {intent.key}")
         if habit.is_auto:
-            return Reply(f"{habit.label} is calculated automatically.")
+            raise ValueError(f"{habit.label} is calculated automatically.")
         if not isinstance(intent.value, bool):
-            return Reply(f"{habit.label}: answer yes or no.")
+            raise ValueError(f"{habit.label}: answer yes or no.")
         event = self.ctx.event(
             self.name, "check", habit.key, value=intent.value, note=intent.note,
             source=intent.source, ts=intent.ts, day=intent.day,
         )
-        self.ctx.record(event)
+        return self.ctx.record(event)
+
+    def _check(self, intent: Intent) -> Reply:
+        try:
+            event = self.check(intent)
+        except ValueError as error:
+            return Reply(str(error))
+        habit = self._by_key[event.key]
         done, total = self.score(event.day)
         mark = "✓" if intent.value else "✗"
         note = f" ({intent.note})" if intent.note else ""
