@@ -86,9 +86,6 @@ class Channel:
             return self._advance(state, Reply("Skipped.")) if state.closing else Reply("Skipped.")
         if command is not None:
             state.awaiting = None  # tocar otro botón cancela lo que se esperaba
-            if command.module == "day" and self.kernel.closer is not None:
-                state.closing = self.kernel.closer.target_day()
-                return self._advance(state)
             state.closing = None  # y también un cierre a medias
             intent = Intent(command.module, command.name, source="telegram", ts=ts)
         elif state.awaiting is not None:
@@ -125,6 +122,11 @@ class Channel:
         return self._dispatch(state, intent)
 
     def _dispatch(self, state: ChatState, intent: Intent) -> Reply | None:
+        if (intent.module, intent.action) == ("day", "close") and self.kernel.closer is not None:
+            # 🌙 Close day del teclado o "Close now" de una alerta: cierre pregunta por pregunta.
+            state.awaiting = None
+            state.closing = self.kernel.closer.target_day()
+            return self._advance(state)
         if state.closing is not None:
             # Mientras se cierra un día, las respuestas van a ese día (puede ser ayer).
             intent = replace(intent, day=state.closing)

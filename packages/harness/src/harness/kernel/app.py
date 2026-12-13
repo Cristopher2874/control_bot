@@ -13,9 +13,11 @@ from harness.config import Settings
 from harness.kernel.bus import EventBus
 from harness.kernel.closing import DayCloser
 from harness.kernel.config import AppConfig, load_app_config
+from harness.kernel.day_guard import DayGuard
 from harness.kernel.days import DayBook, DayClosedError
 from harness.kernel.events import Event
 from harness.kernel.module import Command, Ctx, Intent, Module, Reply
+from harness.kernel.scheduler import Job, Scheduler
 from harness.kernel.store import EventStore, JsonlEventStore
 from harness.kernel.telemetry import Tracer
 from harness.ports.assistant import Assistant
@@ -50,6 +52,8 @@ class Kernel:
         self.bus = EventBus(on_error=self._on_handler_error)
         self.ctx = Ctx(store=store, days=days, config=config, record=self.record, trace=tracer)
         self.closer: DayCloser | None = None  # lo conecta from_config si hay Assistant
+        self.scheduler: Scheduler | None = None  # lo conecta from_config
+        self.guard = DayGuard(self)
         self.modules: dict[str, Module] = {}
         for name in config.modules:
             cls = registry.get(name)
@@ -59,6 +63,7 @@ class Kernel:
             module = cls(self.ctx, config.module_config.get(name, {}))
             self.modules[name] = module
             self.bus.subscribe(name, module.on_event)
+        self.bus.subscribe("day", self.guard.on_event)
         tracer("kernel_started", modules=list(self.modules))
 
     @classmethod
@@ -80,8 +85,16 @@ class Kernel:
         kernel = cls(config, store, days, tracer, registry)
         if assistant is not None:
             kernel.closer = DayCloser(
-                kernel, assistant, config_dir / "prompts" / "close_day.md", data_dir / "outbox"
+                kernel, assistant, config_dir / "prompts" / "close_day.md", data_dir / "outbox",
+                vault_dir=config.vault_dir,
             )
+        kernel.scheduler = Scheduler(
+            kernel.jobs(),
+            data_dir / "scheduler.json",
+            clock=days.now,
+            trace=tracer,
+            enabled=lambda: kernel.ctx.notifier is not None,
+        )
         return kernel
 
     def _on_handler_error(self, module: str, error: Exception) -> None:
@@ -103,8 +116,10 @@ class Kernel:
         return event
 
     def dispatch(self, intent: Intent) -> Reply | None:
-        if intent.module == CLOSE_COMMAND.module and self.closer is not None:
-            return self.closer.step(intent.day).reply
+        if intent.module == CLOSE_COMMAND.module:
+            if intent.action == "close" and self.closer is not None:
+                return self.closer.step(intent.day).reply
+            return self.guard.handle(intent)
         module = self.modules.get(intent.module)
         if module is None:
             raise ModuleNotActiveError(f"El módulo '{intent.module}' no está activo")
@@ -117,6 +132,9 @@ class Kernel:
             if intent is not None:
                 return intent
         return None
+
+    def jobs(self) -> list[Job]:
+        return [j for m in self.modules.values() for j in m.jobs()] + self.guard.jobs()
 
     def commands(self) -> list[Command]:
         commands = [c for module in self.modules.values() for c in module.commands()]

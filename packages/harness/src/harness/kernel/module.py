@@ -12,6 +12,7 @@ from typing import Any, ClassVar
 from harness.kernel.config import AppConfig
 from harness.kernel.days import DayBook
 from harness.kernel.events import Event, Kind, Source, Value
+from harness.kernel.scheduler import Job
 from harness.kernel.store import EventStore
 from harness.kernel.telemetry import Tracer
 
@@ -149,9 +150,13 @@ class Module:
         """Rutas FastAPI que se montan en /api/<name> (T9.1). ``None`` si no tiene."""
         return None
 
-    def jobs(self) -> list[Any]:
-        """Recordatorios programados (el tipo ``Job`` llega en T8.2)."""
+    def jobs(self) -> list[Job]:
+        """Recordatorios a su hora. Corren solo si hay notifier (Telegram)."""
         return []
+
+    def weekly_review(self, start: date, end: date) -> str:
+        """Su sección de la revisión del domingo. Vacía si no aporta nada."""
+        return ""
 
     def close_day(self, day: date) -> CloseContribution:
         """Preguntas pendientes, resumen y frontmatter para el cierre del día."""

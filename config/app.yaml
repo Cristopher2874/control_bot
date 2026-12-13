@@ -7,6 +7,8 @@ modules: [tracker, journal]  # módulos activos, en orden; el registro está en 
 module_config:           # config de cada módulo
   tracker:
     habits_file: config/habits.yaml
+  journal:
+    mood_ask_at: "15:00"     # si a esta hora no hay ánimo, lo pregunta
 
 # Quién escribe la daily al cerrar el día (T8.1): outbox_only (solo guarda el prompt)
 # o claude_desktop_gui (abre Claude Desktop y pega el prompt).
@@ -19,3 +21,12 @@ assistant_gui:
   new_chat_hotkey: [ctrl, n]
   new_chat_wait_s: 2
   paste_wait_s: 1
+
+# Que el día se cierre (T8.2). Horas entre comillas.
+close_alert_at: "23:00"     # si no cerraste, alerta con Close now / Remind me in 1h / Tomorrow morning
+snooze_minutes: 60
+morning_at: "09:00"         # si no registraste wake, a esta hora ofrece cerrar los días abiertos
+weekly_review_at: "20:00"   # domingo
+check_every_minutes: 5      # cada cuánto se revisa si toca un recordatorio (llegan hasta 5 min tarde)
+# Solo lectura: avisa por Telegram cuando Claude ya escribió Daily/<día>.md.
+vault_dir: C:/Users/Gokus/OneDrive/Documents/SecondBrain

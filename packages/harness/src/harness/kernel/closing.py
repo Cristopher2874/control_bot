@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING, Any
 import yaml
 
 from harness.kernel.module import Reply
+from harness.kernel.vault_watch import WATCH_MINUTES, mtime, watch_in_background
 from harness.ports.assistant import Assistant
 
 if TYPE_CHECKING:
@@ -31,9 +32,15 @@ class CloseStep:
 
 class DayCloser:
     def __init__(
-        self, kernel: "Kernel", assistant: Assistant, template: Path, outbox_dir: Path
+        self,
+        kernel: "Kernel",
+        assistant: Assistant,
+        template: Path,
+        outbox_dir: Path,
+        vault_dir: Path | None = None,
     ) -> None:
         self.kernel = kernel
+        self.vault_dir = vault_dir
         self.assistant = assistant
         self.template = template
         self.outbox_dir = outbox_dir
@@ -89,6 +96,8 @@ class DayCloser:
     def _send(self, day: date) -> CloseStep:
         prompt = self.build_prompt(day)
         path = self.save_outbox(day, prompt)  # siempre antes de enviar
+        daily = self.vault_dir / "Daily" / f"{day.isoformat()}.md" if self.vault_dir else None
+        before = mtime(daily) if daily else None
         started = time.monotonic()
         result = self.assistant.send(prompt)
         self.kernel.trace(
@@ -101,7 +110,12 @@ class DayCloser:
             text = f"Could not send to the assistant: {result.error}\nPrompt saved at {path}"
             return CloseStep(day, Reply(text))
         self.kernel.days.set_state(day, "closed")
-        return CloseStep(day, Reply(f"Day closed{self._score(day)} · sent to Claude"), closed=True)
+        text = f"Day closed{self._score(day)} · sent to Claude"
+        notifier = self.kernel.ctx.notifier
+        if daily is not None and notifier is not None:
+            watch_in_background(daily, before, lambda ok: notifier.send(_written(day, ok)))
+            text += ". I'll tell you when the daily is written."
+        return CloseStep(day, Reply(text), closed=True)
 
     def _score(self, day: date) -> str:
         frontmatter: dict[str, Any] = {}
@@ -109,3 +123,12 @@ class DayCloser:
             frontmatter.update(module.close_day(day).frontmatter)
         done, total = frontmatter.get("habits_done"), frontmatter.get("habits_total")
         return f" · {done}/{total}" if done is not None and total else ""
+
+
+def _written(day: date, ok: bool) -> str:
+    if ok:
+        return f"📓 Daily for {day:%a %d %b} is written in Obsidian."
+    return (
+        f"⚠️ The daily for {day:%a %d %b} hasn't changed after {WATCH_MINUTES} min. "
+        "Check Claude Desktop."
+    )

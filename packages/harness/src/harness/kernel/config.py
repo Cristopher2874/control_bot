@@ -32,6 +32,12 @@ class AppConfig(BaseModel):
     modules: list[str] = []
     module_config: dict[str, dict[str, Any]] = {}
     assistant: Literal["outbox_only", "claude_desktop_gui"] = "outbox_only"
+    vault_dir: Path | None = None  # solo lectura: para avisar cuando la daily ya se escribió
+    close_alert_at: time = time(23, 0)
+    snooze_minutes: int = 60
+    morning_at: time = time(9, 0)
+    weekly_review_at: time = time(20, 0)
+    check_every_minutes: int = 5  # cada cuánto el scheduler revisa si toca un recordatorio
     assistant_gui: AssistantGuiConfig = AssistantGuiConfig()
 
     @field_validator("timezone")

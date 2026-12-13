@@ -1,8 +1,9 @@
 """Módulo tracker: hábitos de sí o no, su estado del día y su aporte al cierre."""
 
 import re
+from functools import partial
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any, Literal
 
@@ -15,6 +16,8 @@ from harness.kernel.module import (
     Module,
     Reply,
 )
+from harness.kernel.events import Event
+from harness.kernel.scheduler import Job
 from harness.modules.tracker.habits import Habit, load_habits
 
 State = Literal["yes", "no", "pending"]
@@ -135,6 +138,62 @@ class TrackerModule(Module):
         mark = "✓" if intent.value else "✗"
         note = f" ({intent.note})" if intent.note else ""
         return Reply(f"Saved: {habit.label} {mark}{note} · {done}/{total}")
+
+    # --- recordatorios (T8.2) ---------------------------------------------------------
+
+    def _ask(self, habit: Habit) -> None:
+        """Pregunta el hábito por Telegram, solo si hoy sigue pendiente."""
+        notifier = self.ctx.notifier
+        if notifier is None or habit not in self.pending(self.ctx.days.today()):
+            return
+        notifier.send(habit.question or habit.label, [_yes_no_buttons(habit)])
+
+    def jobs(self) -> list[Job]:
+        return [
+            Job(f"tracker.ask.{h.key}", h.ask_at, partial(self._ask, h))
+            for h in self.habits
+            if h.ask_at is not None
+        ]
+
+    def on_event(self, event: Event) -> None:
+        # Contrato por nombre con el diario: "log wake" dispara las preguntas on_wake.
+        if event.kind != "log" or event.key != "wake":
+            return
+        for habit in self.habits:
+            if habit.ask == "on_wake":
+                self._ask(habit)
+
+    # --- revisión semanal (T8.2) ------------------------------------------------------
+
+    def streak(self, habit: Habit, end: date, max_days: int = 90) -> int:
+        """Días seguidos en yes hasta ``end``. Si hoy sigue pendiente, cuenta desde ayer."""
+        count, day = 0, end
+        for i in range(max_days):
+            state = self._state(habit, day)
+            if state == "yes":
+                count += 1
+            elif not (i == 0 and state == "pending"):
+                break
+            day -= timedelta(days=1)
+        return count
+
+    def _state(self, habit: Habit, day: date) -> State:
+        return next(s.state for s in self.status(day) if s.habit.key == habit.key)
+
+    def weekly_review(self, start: date, end: date) -> str:
+        days = [start + timedelta(days=i) for i in range((end - start).days + 1)]
+        rows: list[tuple[Habit, int]] = []
+        for habit in self.habits:
+            done = sum(1 for d in days if self._state(habit, d) == "yes")
+            rows.append((habit, round(100 * done / len(days))))
+        lines = ["Habits (% of days · current streak):"]
+        for habit, pct in rows:
+            lines.append(f"- {habit.label}: {pct}% · {self.streak(habit, end)}d")
+        if not rows:
+            return ""
+        weakest, pct = min(rows, key=lambda r: r[1])
+        lines.append(f"Weakest: {weakest.label} ({pct}%)")
+        return "\n".join(lines)
 
     def close_day(self, day: date) -> CloseContribution:
         statuses = self.status(day)

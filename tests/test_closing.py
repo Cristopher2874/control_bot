@@ -1,3 +1,4 @@
+import threading
 from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -5,6 +6,7 @@ from zoneinfo import ZoneInfo
 import pytest
 from harness.kernel import Intent, Kernel
 from harness.kernel.closing import DayCloser
+from harness.kernel.vault_watch import wait_for_change
 from harness.modules.journal import JournalModule
 from harness.modules.tracker import TrackerModule
 from harness.ports import AssistantResult
@@ -126,3 +128,12 @@ def test_cierre_desde_el_canal_pregunta_y_cierra(tmp_path: Path, fake: FakeAssis
     assert kernel.days.state(TODAY) == "closed"
     late = channel.handle_text(ME, "gym yes")  # un día cerrado ya no acepta eventos
     assert late is not None and late.text == "That day is already closed."
+
+
+def test_aviso_cuando_claude_escribe_la_daily(tmp_path: Path) -> None:
+    daily = tmp_path / "2026-12-12.md"
+    threading.Timer(0.2, lambda: daily.write_text("# day", encoding="utf-8")).start()
+
+    assert wait_for_change(daily, None, timeout_s=3, interval_s=0.05, settle_s=0.1)
+    before = daily.stat().st_mtime
+    assert not wait_for_change(daily, before, timeout_s=0.3, interval_s=0.05, settle_s=0.1)

@@ -5,10 +5,11 @@ se guarda como ``log note`` con ``value`` = id del evento al que pertenece.
 """
 
 import re
-from datetime import date
+from datetime import date, time
 from typing import Any
 
 from harness.kernel.events import Event
+from harness.kernel.scheduler import Job
 from harness.kernel.module import (
     Button,
     CloseContribution,
@@ -131,6 +132,34 @@ class JournalModule(Module):
                                source=intent.source, ts=intent.ts, day=intent.day)
         self.ctx.record(event)
         return Reply("Note added.")
+
+    # --- recordatorio y semana (T8.2) ------------------------------------------------
+
+    def jobs(self) -> list[Job]:
+        at = time.fromisoformat(str(self.config.get("mood_ask_at", "15:00")))
+        return [Job("journal.mood", at, self._ask_mood)]
+
+    def _ask_mood(self) -> None:
+        notifier = self.ctx.notifier
+        today = self.ctx.days.today()
+        if notifier is None or any(e.key == "mood" for e in self._events(today)):
+            return
+        notifier.send(MOOD_QUESTION, mood_buttons())
+
+    def weekly_review(self, start: date, end: date) -> str:
+        events = [
+            e for day_events in self.ctx.store.read_range(start, end).values()
+            for e in day_events
+            if e.module == self.name and e.key in ("idea", "mood")
+        ]
+        moods = [e.value for e in events if e.key == "mood" and isinstance(e.value, int)]
+        ideas = [e for e in events if e.key == "idea" and e.note]
+        lines = []
+        if moods:
+            lines.append(f"Mood: {sum(moods) / len(moods):.1f}/5 average")
+        lines.append(f"Ideas this week: {len(ideas)}")
+        lines += [f"- {e.day:%a}: {e.note}" for e in ideas]
+        return "\n".join(lines)
 
     # --- cierre ---------------------------------------------------------------------
 

@@ -14,3 +14,4 @@ Una explicación por tarea terminada, escrita por el agente al dejarla En revisi
 | T7.1 | [El canal de Telegram](T7.1.md) |
 | T7.2 | [El diario (módulo journal)](T7.2.md) |
 | T8.1 | [Cerrar el día](T8.1.md) |
+| T8.2 | [Recordatorios, alerta de cierre y revisión semanal](T8.2.md) |
