@@ -1,0 +1,47 @@
+"""Configuración del centro de mando: ``config/app.yaml``."""
+
+from datetime import time
+from pathlib import Path
+from typing import Any
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+import yaml
+from pydantic import BaseModel, ConfigDict, field_validator
+
+
+class AppConfig(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    timezone: str = "America/Mexico_City"
+    day_starts_at: time = time(4, 0)
+    data_dir: Path = Path(".harness")
+    modules: list[str] = []
+    module_config: dict[str, dict[str, Any]] = {}
+
+    @field_validator("timezone")
+    @classmethod
+    def _zona_valida(cls, value: str) -> str:
+        try:
+            ZoneInfo(value)
+        except ZoneInfoNotFoundError as e:
+            raise ValueError(f"Zona horaria desconocida: {value}") from e
+        return value
+
+    @field_validator("modules")
+    @classmethod
+    def _sin_repetidos(cls, value: list[str]) -> list[str]:
+        repetidos = {m for m in value if value.count(m) > 1}
+        if repetidos:
+            raise ValueError(f"Módulos repetidos en modules: {', '.join(sorted(repetidos))}")
+        return value
+
+    @property
+    def tz(self) -> ZoneInfo:
+        return ZoneInfo(self.timezone)
+
+
+def load_app_config(path: Path) -> AppConfig:
+    """Lee y valida ``app.yaml``. Lanza ``pydantic.ValidationError`` si es inválido."""
+    with path.open(encoding="utf-8") as f:
+        data = yaml.safe_load(f) or {}
+    return AppConfig.model_validate(data)

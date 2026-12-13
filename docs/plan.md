@@ -229,8 +229,10 @@ El prompt también se guarda en `.harness/outbox/` para revisarlo o reenviarlo s
 |---|---|---|---|
 | `Assistant` | `claude_desktop_gui`: pyautogui abre Claude Desktop, pega el prompt y da Enter | El mismo adaptador lee la respuesta: baja al final, pulsa *copiar* y lee el portapapeles (fase 12). Dexter como última opción | Reutiliza la skill y los conectores de Claude Desktop sin reinventar la escritura a Obsidian, y no depende de tener Claude Code en el plan ([ADR-0009](decisions/0009-claude-como-asistente-intercambiable.md)) |
 | `Transcriber` | `whisper_cpp` con `small`, en inglés | `turbo` si la calidad no alcanza | Ya instalado en `video-edit-tool`. ~11 s por cada 30 s de audio en CPU |
-| `Interpreter` | Reglas → Ollama (`gemma4:e4b`, salida con JSON schema) | — | La salida de cualquier modelo se valida contra el esquema antes de guardar |
+| `Interpreter` | Reglas → Ollama (perfil `fast` = `llama3.1:8b`, salida con JSON schema) | — | La salida de cualquier modelo se valida contra el esquema antes de guardar |
 | `Notifier` | Telegram | — | Para que los módulos y recordatorios te escriban |
+
+**Modelo local para tareas con agente o intérprete:** `llama3.1:8b` (perfil `fast`). Es el más rápido en esta PC según mis pruebas. Lo pesado y con conectores va a Claude Desktop.
 
 Se acepta que los datos de este flujo pasen por Claude. El proveedor se puede cambiar en la config cuando haya un modelo local con capacidad suficiente.
 

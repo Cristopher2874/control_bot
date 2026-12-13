@@ -1,0 +1,7 @@
+# Configuración del centro de mando (ver docs/plan.md).
+# Secretos (token de Telegram, chat_id) van en .env, nunca aquí.
+timezone: America/Mexico_City
+day_starts_at: "04:00"   # entre comillas: sin ellas YAML lo lee como número
+data_dir: .harness
+modules: []              # módulos activos, en orden; el registro está en harness/modules
+module_config: {}        # config por módulo: { tracker: {...} }

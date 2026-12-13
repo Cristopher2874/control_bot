@@ -9,3 +9,4 @@ Una explicación por tarea terminada, escrita por el agente al dejarla En revisi
 
 | Tarea | Explicación |
 |---|---|
+| T6.1 | [El kernel](T6.1.md) |
