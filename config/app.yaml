@@ -35,3 +35,12 @@ vault_dir: C:/Users/Gokus/OneDrive/Documents/SecondBrain
 web:
   host: 127.0.0.1
   port: 8765
+
+# Notas de voz (T10.1), en local con whisper.cpp. Apunta a los modelos que ya existen.
+transcriber:
+  use: whisper_cpp
+  exe: C:/Users/Gokus/OneDrive/Documents/Marte/video-edit-tool/local-work/shared/transcription/whisper-bin/Release/whisper-cli.exe
+  models_dir: C:/Users/Gokus/OneDrive/Documents/Marte/video-edit-tool/local-work/shared/transcription
+  model: small        # base | small | turbo
+  language: en
+  threads: 8

@@ -2,5 +2,6 @@
 
 from harness.ports.assistant import Assistant, AssistantResult
 from harness.ports.notifier import Notifier
+from harness.ports.transcriber import Transcriber, TranscriptionError
 
-__all__ = ["Assistant", "AssistantResult", "Notifier"]
+__all__ = ["Assistant", "AssistantResult", "Notifier", "Transcriber", "TranscriptionError"]

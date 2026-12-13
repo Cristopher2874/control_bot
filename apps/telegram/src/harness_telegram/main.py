@@ -5,9 +5,14 @@
 
 import asyncio
 import logging
+import tempfile
+from datetime import timedelta
+from pathlib import Path
 
+from harness.adapters import build_transcriber
 from harness.config import Settings
 from harness.kernel import Button, Reply, build_kernel
+from harness.ports import TranscriptionError
 from harness_telegram.channel import SKIP, Channel
 from harness_telegram.render import keyboard_markup, render
 from telegram import Update
@@ -57,7 +62,7 @@ class TelegramNotifier:
 def build_app(settings: Settings) -> Application:
     assert settings.telegram_token is not None and settings.telegram_chat_id is not None
     kernel = build_kernel(settings)
-    channel = Channel(kernel, settings.telegram_chat_id)
+    channel = Channel(kernel, settings.telegram_chat_id, build_transcriber(kernel.config))
     notifier = TelegramNotifier(settings.telegram_chat_id)
     kernel.ctx.notifier = notifier
     # Un mensaje y el scheduler nunca tocan el kernel al mismo tiempo.
@@ -104,6 +109,37 @@ def build_app(settings: Settings) -> Application:
             html, markup = render(reply)
             await message.reply_text(html, parse_mode=ParseMode.HTML, reply_markup=markup)
 
+    async def on_voice(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+        message = update.message
+        if message is None or message.voice is None:
+            return
+        if not channel.is_allowed(message.chat_id):
+            return  # chat no autorizado: ni se descarga el audio
+        duration = message.voice.duration  # PTB 22: int o timedelta según la versión
+        seconds = duration.total_seconds() if isinstance(duration, timedelta) else duration
+        status = await message.reply_text("Transcribing…")
+        try:
+            # El audio vive solo dentro de este bloque: al salir, la carpeta se borra.
+            with tempfile.TemporaryDirectory(prefix="harness-voice-") as tmp:
+                audio = Path(tmp) / "voice.ogg"
+                file = await message.voice.get_file()
+                await file.download_to_drive(audio)
+                # Bloqueante (~11 s por 30 s de audio): en un hilo y sin el lock del kernel.
+                text = await asyncio.to_thread(
+                    channel.transcribe, message.chat_id, audio, seconds
+                )
+        except TranscriptionError as error:
+            await status.edit_text(f"Couldn't transcribe: {error}")
+            return
+        await status.edit_text(f"Heard: {text}")
+        async with busy:
+            reply = await asyncio.to_thread(
+                channel.handle_text, message.chat_id, text, message.date
+            )
+        if reply is not None:
+            html, markup = render(reply)
+            await message.reply_text(html, parse_mode=ParseMode.HTML, reply_markup=markup)
+
     async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         query = update.callback_query
         chat = update.effective_chat
@@ -130,6 +166,7 @@ def build_app(settings: Settings) -> Application:
     app.add_handler(CommandHandler("start", on_start))
     app.add_handler(CommandHandler("skip", on_text))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, on_text))
+    app.add_handler(MessageHandler(filters.VOICE, on_voice))
     app.add_handler(CallbackQueryHandler(on_callback))
     return app
 

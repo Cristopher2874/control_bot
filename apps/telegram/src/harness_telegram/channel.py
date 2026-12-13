@@ -3,9 +3,11 @@
 Traduce texto, botones del teclado y botones inline a ``Intent`` y los despacha al kernel.
 """
 
+import time
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from datetime import date, datetime
+from pathlib import Path
 
 from harness.kernel import (
     Command,
@@ -16,6 +18,7 @@ from harness.kernel import (
     Reply,
 )
 from harness.kernel.events import Value
+from harness.ports.transcriber import Transcriber, TranscriptionError
 
 KEYBOARD_COLUMNS = 2
 SKIP = "/skip"
@@ -55,9 +58,12 @@ class ChatState:
 class Channel:
     """Un solo chat permitido. Todo update de otro chat se ignora sin responder."""
 
-    def __init__(self, kernel: Kernel, allowed_chat_id: int) -> None:
+    def __init__(
+        self, kernel: Kernel, allowed_chat_id: int, transcriber: Transcriber | None = None
+    ) -> None:
         self.kernel = kernel
         self.allowed_chat_id = allowed_chat_id
+        self.transcriber = transcriber
         self._states: dict[int, ChatState] = {}
 
     def is_allowed(self, chat_id: int | None) -> bool:
@@ -107,6 +113,33 @@ class Channel:
             else:
                 return Reply("Not understood. Use the buttons, or e.g. 'gym yes'.")
         return self._dispatch(state, intent)
+
+    def transcribe(self, chat_id: int | None, audio: Path, duration_s: float) -> str:
+        """Nota de voz → texto. Después, el texto sigue por ``handle_text`` como uno escrito.
+
+        No toca el kernel (salvo la traza), así que puede correr sin bloquear al bot.
+        Lanza ``TranscriptionError`` con un mensaje corto si algo falla.
+        """
+        if not self._gate(chat_id, "voice"):
+            raise PermissionError("chat not allowed")
+        config = self.kernel.config.transcriber
+        if self.transcriber is None or config is None:
+            raise TranscriptionError("Voice notes are not set up (transcriber in app.yaml).")
+        started = time.perf_counter()
+        ok = False
+        try:
+            text = self.transcriber.transcribe(audio, config.language)
+            ok = True
+            return text
+        finally:
+            # Metadatos solamente: nunca el texto transcrito.
+            self.kernel.trace(
+                "transcribed",
+                model=self.transcriber.name,
+                audio_s=round(duration_s, 1),
+                ms=round((time.perf_counter() - started) * 1000),
+                ok=ok,
+            )
 
     def handle_callback(
         self, chat_id: int | None, data: str, ts: datetime | None = None

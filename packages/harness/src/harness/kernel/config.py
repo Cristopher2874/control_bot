@@ -23,6 +23,31 @@ class AssistantGuiConfig(BaseModel):
     paste_wait_s: float = 1.0
 
 
+WHISPER_MODELS = {
+    "base": "ggml-base.bin",  # el más rápido, el menos preciso
+    "small": "ggml-small.bin",  # equilibrio (~11 s por 30 s de audio en esta PC)
+    "turbo": "ggml-large-v3-turbo-q5_0.bin",  # el más preciso, el más lento
+}
+
+
+class TranscriberConfig(BaseModel):
+    """Notas de voz (T10.1). El ejecutable y el modelo salen de aquí, nunca del mensaje."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    use: Literal["whisper_cpp"] = "whisper_cpp"
+    exe: Path
+    models_dir: Path
+    model: Literal["base", "small", "turbo"] = "small"
+    language: str = "en"
+    threads: int = 8
+    ffmpeg: Path | None = None  # si no se da, se busca en el PATH
+
+    @property
+    def model_path(self) -> Path:
+        return self.models_dir / WHISPER_MODELS[self.model]
+
+
 LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
 
 
@@ -59,6 +84,7 @@ class AppConfig(BaseModel):
     check_every_minutes: int = 5  # cada cuánto el scheduler revisa si toca un recordatorio
     assistant_gui: AssistantGuiConfig = AssistantGuiConfig()
     web: WebConfig = WebConfig()
+    transcriber: TranscriberConfig | None = None  # sin esto, las notas de voz se rechazan
 
     @field_validator("timezone")
     @classmethod
