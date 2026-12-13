@@ -3,5 +3,7 @@
 timezone: America/Mexico_City
 day_starts_at: "04:00"   # entre comillas: sin ellas YAML lo lee como número
 data_dir: .harness
-modules: []              # módulos activos, en orden; el registro está en harness/modules
-module_config: {}        # config por módulo: { tracker: {...} }
+modules: [tracker]       # módulos activos, en orden; el registro está en harness/modules
+module_config:           # config de cada módulo
+  tracker:
+    habits_file: config/habits.yaml

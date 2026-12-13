@@ -1,0 +1,42 @@
+# Hábitos del tracker. Todos son sí o no.
+# - question: se responde (ask_at = hora en que el bot pregunta; ask: on_wake = al despertar).
+# - auto: se calcula solo contando registros (log) del día.
+# - reschedule: si respondes "no", la agenda puede reacomodar el día (fase 12).
+# Agregar un hábito = agregar un bloque. Las horas van entre comillas.
+habits:
+  - key: meals_3
+    label: 3 meals
+    auto: { count_log: meal, at_least: 3 }
+
+  - key: slept_by_22
+    label: Slept before 22:00
+    question: Did you go to bed before 22:00 last night?
+    ask: on_wake
+
+  - key: gym
+    label: Gym
+    question: Did you go to the gym?
+    ask_at: "21:00"
+    reschedule: true
+
+  - key: reading
+    label: Reading
+    question: Did you read today?
+    ask_at: "21:30"
+
+  - key: french_writing
+    label: French writing
+    question: Did you practice writing in French?
+    ask_at: "21:30"
+
+  - key: study_block
+    label: Study block
+    question: Did you do your study block on a topic for you?
+    ask_at: "21:30"
+    reschedule: true
+
+  - key: personal_block
+    label: Personal block
+    question: Did you use your personal block to explore an idea or goal?
+    ask_at: "21:30"
+    reschedule: true

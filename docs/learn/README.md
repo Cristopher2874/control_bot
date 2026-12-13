@@ -10,3 +10,4 @@ Una explicación por tarea terminada, escrita por el agente al dejarla En revisi
 | Tarea | Explicación |
 |---|---|
 | T6.1 | [El kernel](T6.1.md) |
+| T6.2 | [El primer módulo, el tracker](T6.2.md) |

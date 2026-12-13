@@ -7,6 +7,9 @@ dependencies = [
     "harness",
 ]
 
+[project.scripts]
+harness = "harness_cli.main:main"
+
 [tool.uv.sources]
 harness = { workspace = true }
 

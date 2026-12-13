@@ -3,7 +3,6 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pytest
-
 from harness.kernel import (
     DayBook,
     DayClosedError,

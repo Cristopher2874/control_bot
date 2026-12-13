@@ -41,13 +41,17 @@ class Command:
 
 @dataclass(frozen=True)
 class Intent:
-    """Lo que el usuario quiere hacer, venga de un botón, una regla o un modelo."""
+    """Lo que el usuario quiere hacer, venga de un botón, una regla o un modelo.
+
+    ``source`` dice por dónde llegó (cli, telegram, web) y se copia al evento que se guarde.
+    """
 
     module: str
     action: str
     key: str | None = None
     value: Value = None
     note: str | None = None
+    source: Source = "system"
 
 
 @dataclass(frozen=True)
