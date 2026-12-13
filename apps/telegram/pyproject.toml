@@ -1,0 +1,22 @@
+[project]
+name = "harness-telegram"
+version = "0.1.0"
+description = "Canal de Telegram del centro de mando"
+requires-python = ">=3.13"
+dependencies = [
+    "harness",
+    "python-telegram-bot>=22.8",
+]
+
+[project.scripts]
+harness-telegram = "harness_telegram.main:main"
+
+[tool.uv.sources]
+harness = { workspace = true }
+
+[tool.uv.build-backend]
+module-name = "harness_telegram"
+
+[build-system]
+requires = ["uv_build>=0.10.4,<0.11"]
+build-backend = "uv_build"

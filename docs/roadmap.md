@@ -7,7 +7,7 @@ Cada fase deja algo que ya se puede usar. Marca las casillas al avanzar y enlaza
 | Fase | Tareas | Estado | Sesión de cierre |
 |---|---|---|---|
 | 1. Base | T1.1–T1.2 | Hecha (T1.3 y T1.4 absorbidas, ver abajo) | |
-| **6. Núcleo modular** | T6.1–T6.2 | Pendiente | |
+| **6. Núcleo modular** | T6.1–T6.2 | Hecha | [2026-12-12](sessions/2026-12-12-centro-de-mando.md) |
 | **7. Telegram** | T7.1–T7.2 | Pendiente | |
 | **8. Cierre del día** | T8.1–T8.2 | Pendiente | |
 | **9. Página** | T9.1–T9.2 | Pendiente | |
@@ -30,8 +30,8 @@ Cada fase deja algo que ya se puede usar. Marca las casillas al avanzar y enlaza
 
 ## Fase 6: núcleo modular
 
-- [ ] Kernel: contrato `Module`, eventos, registro JSONL, días, bus, config de módulos, trazas
-- [ ] Módulo `tracker` con hábitos genéricos en `config/habits.yaml` y la CLI
+- [x] Kernel: contrato `Module`, eventos, registro JSONL, días, bus, config de módulos, trazas
+- [x] Módulo `tracker` con hábitos genéricos en `config/habits.yaml` y la CLI
 
 **Terminado cuando:** `uv run harness check gym yes` guarda un evento y `uv run harness today` muestra los hábitos del día.
 

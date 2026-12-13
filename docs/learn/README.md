@@ -11,3 +11,4 @@ Una explicación por tarea terminada, escrita por el agente al dejarla En revisi
 |---|---|
 | T6.1 | [El kernel](T6.1.md) |
 | T6.2 | [El primer módulo, el tracker](T6.2.md) |
+| T7.1 | [El canal de Telegram](T7.1.md) |

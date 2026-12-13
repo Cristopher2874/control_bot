@@ -43,7 +43,8 @@ class Command:
 class Intent:
     """Lo que el usuario quiere hacer, venga de un botón, una regla o un modelo.
 
-    ``source`` dice por dónde llegó (cli, telegram, web) y se copia al evento que se guarde.
+    ``source`` dice por dónde llegó (cli, telegram, web) y ``ts`` cuándo lo mandó el usuario
+    (por ejemplo, la fecha del mensaje de Telegram). Ambos se copian al evento que se guarde.
     """
 
     module: str
@@ -52,6 +53,7 @@ class Intent:
     value: Value = None
     note: str | None = None
     source: Source = "system"
+    ts: datetime | None = None
 
 
 @dataclass(frozen=True)

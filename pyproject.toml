@@ -7,17 +7,19 @@ requires-python = ">=3.13"
 dependencies = [
     "harness",
     "harness-cli",
+    "harness-telegram",
 ]
 
 [tool.uv]
 package = false
 
 [tool.uv.workspace]
-members = ["packages/harness", "apps/cli"]
+members = ["packages/harness", "apps/cli", "apps/telegram"]
 
 [tool.uv.sources]
 harness = { workspace = true }
 harness-cli = { workspace = true }
+harness-telegram = { workspace = true }
 
 [dependency-groups]
 dev = [

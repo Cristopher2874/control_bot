@@ -1,0 +1,128 @@
+"""Lógica del canal, sin tipos de Telegram: así se prueba sin conectarse.
+
+Traduce texto, botones del teclado y botones inline a ``Intent`` y los despacha al kernel.
+"""
+
+from collections.abc import Sequence
+from dataclasses import dataclass, replace
+from datetime import datetime
+
+from harness.kernel import (
+    Command,
+    DayClosedError,
+    Intent,
+    Kernel,
+    ModuleNotActiveError,
+    Reply,
+)
+from harness.kernel.events import Value
+
+KEYBOARD_COLUMNS = 2
+SKIP = "/skip"
+
+
+def build_keyboard(commands: Sequence[Command]) -> list[list[str]]:
+    """Teclado persistente con los botones de los módulos activos, en filas de 2."""
+    labels = [c.label for c in commands]
+    return [labels[i : i + KEYBOARD_COLUMNS] for i in range(0, len(labels), KEYBOARD_COLUMNS)]
+
+
+def _parse_value(raw: str) -> Value:
+    if raw == "":
+        return None
+    if raw in ("yes", "no"):
+        return raw == "yes"
+    if raw.lstrip("-").isdigit():
+        return int(raw)
+    return raw
+
+
+def parse_callback(data: str) -> Intent:
+    """``module:action:key:value`` → ``Intent``. ``yes``/``no`` → bool; dígitos → int."""
+    parts = data.split(":", 3) + ["", "", ""]
+    module, action, key, value = parts[:4]
+    if not module or not action:
+        raise ValueError(f"callback_data inválido: {data!r}")
+    return Intent(module, action, key=key or None, value=_parse_value(value), source="telegram")
+
+
+@dataclass
+class ChatState:
+    awaiting: Intent | None = None
+
+
+class Channel:
+    """Un solo chat permitido. Todo update de otro chat se ignora sin responder."""
+
+    def __init__(self, kernel: Kernel, allowed_chat_id: int) -> None:
+        self.kernel = kernel
+        self.allowed_chat_id = allowed_chat_id
+        self._states: dict[int, ChatState] = {}
+
+    def is_allowed(self, chat_id: int | None) -> bool:
+        return chat_id is not None and chat_id == self.allowed_chat_id
+
+    def _gate(self, chat_id: int | None, kind: str) -> bool:
+        allowed = self.is_allowed(chat_id)
+        self.kernel.trace("message_received", kind=kind, authorized=allowed)
+        return allowed
+
+    def keyboard(self) -> list[list[str]]:
+        return build_keyboard(self.kernel.commands())
+
+    def handle_text(
+        self, chat_id: int | None, text: str, ts: datetime | None = None
+    ) -> Reply | None:
+        text = text.strip()
+        command = next((c for c in self.kernel.commands() if c.label == text), None)
+        if not self._gate(chat_id, "button" if command else "text"):
+            return None
+        assert chat_id is not None
+        state = self._states.setdefault(chat_id, ChatState())
+
+        if text == SKIP:
+            state.awaiting = None
+            return Reply("Skipped.")
+        if command is not None:
+            state.awaiting = None  # tocar otro botón cancela lo que se esperaba
+            intent = Intent(command.module, command.name, source="telegram", ts=ts)
+        elif state.awaiting is not None:
+            intent = replace(state.awaiting, note=text, source="telegram", ts=ts)
+            state.awaiting = None
+        else:
+            understood = self.kernel.interpret(text)
+            if understood is not None:
+                intent = replace(understood, source="telegram", ts=ts)
+            elif "journal" in self.kernel.modules:
+                # Nada se pierde: lo que nadie entendió queda como nota del diario (T7.2).
+                intent = Intent("journal", "log", key="note", note=text, source="telegram", ts=ts)
+            else:
+                return Reply("Not understood. Use the buttons, or e.g. 'gym yes'.")
+        return self._dispatch(state, intent)
+
+    def handle_callback(
+        self, chat_id: int | None, data: str, ts: datetime | None = None
+    ) -> Reply | None:
+        if not self._gate(chat_id, "callback"):
+            return None
+        assert chat_id is not None
+        state = self._states.setdefault(chat_id, ChatState())
+        try:
+            intent = replace(parse_callback(data), ts=ts)
+        except ValueError:
+            return Reply("That button is no longer valid.")
+        return self._dispatch(state, intent)
+
+    def _dispatch(self, state: ChatState, intent: Intent) -> Reply | None:
+        try:
+            reply = self.kernel.dispatch(intent)
+        except DayClosedError:
+            return Reply("That day is already closed.")
+        except ModuleNotActiveError:
+            return Reply("That module is not active.")
+        except Exception as error:  # el bot no debe caerse por un error de un módulo
+            self.kernel.trace("dispatch_failed", module=intent.module, error=type(error).__name__)
+            return Reply(f"Something went wrong ({type(error).__name__}).")
+        if reply is not None and reply.awaiting is not None:
+            state.awaiting = reply.awaiting
+        return reply

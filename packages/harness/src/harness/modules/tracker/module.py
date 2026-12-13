@@ -128,7 +128,7 @@ class TrackerModule(Module):
             return Reply(f"{habit.label}: answer yes or no.")
         event = self.ctx.event(
             self.name, "check", habit.key, value=intent.value, note=intent.note,
-            source=intent.source,
+            source=intent.source, ts=intent.ts,
         )
         self.ctx.record(event)
         done, total = self.score(event.day)
@@ -159,6 +159,6 @@ class TrackerModule(Module):
 
 def _yes_no_buttons(habit: Habit) -> list[Button]:
     return [
-        Button(f"{habit.label} ✓", f"tracker:check:{habit.key}:1"),
-        Button(f"{habit.label} ✗", f"tracker:check:{habit.key}:0"),
+        Button(f"{habit.label} ✓", f"tracker:check:{habit.key}:yes"),
+        Button(f"{habit.label} ✗", f"tracker:check:{habit.key}:no"),
     ]

@@ -33,9 +33,9 @@ Rumbo actual: centro de mando, fases 6 a 13 ([plan](../plan.md)). Las fases 2 a 
 | [T1.4](fase-1-base/T1.4-contrato-capabilities-y-lab.md) | Contrato de capabilities y lab | T1.2 | Reemplazada por T6.1 |
 | **Fase 6: núcleo modular** | | | |
 | [T6.1](fase-6-nucleo/T6.1-kernel-modulos-eventos.md) | Kernel: módulos, eventos y días | T1.2 | Hecha |
-| [T6.2](fase-6-nucleo/T6.2-modulo-tracker-y-cli.md) | Módulo tracker y CLI | T6.1 | En revisión |
+| [T6.2](fase-6-nucleo/T6.2-modulo-tracker-y-cli.md) | Módulo tracker y CLI | T6.1 | Hecha |
 | **Fase 7: Telegram** | | | |
-| [T7.1](fase-7-telegram/T7.1-canal-telegram.md) | Canal de Telegram | T6.2 | Pendiente |
+| [T7.1](fase-7-telegram/T7.1-canal-telegram.md) | Canal de Telegram | T6.2 | En revisión |
 | [T7.2](fase-7-telegram/T7.2-modulo-journal.md) | Módulo journal (diario) | T7.1 | Pendiente |
 | **Fase 8: cierre del día** | | | |
 | [T8.1](fase-8-cierre/T8.1-cierre-del-dia-y-assistant.md) | Cierre del día y puerto Assistant | T7.2 | Pendiente |
