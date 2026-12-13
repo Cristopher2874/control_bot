@@ -11,9 +11,9 @@ Cada fase deja algo que ya se puede usar. Marca las casillas al avanzar y enlaza
 | **7. Telegram** | T7.1–T7.2 | Hecha | [2026-12-12](sessions/2026-12-12-centro-de-mando.md) |
 | **8. Cierre del día** | T8.1–T8.2 | Hecha | [2026-12-12](sessions/2026-12-12-centro-de-mando.md) |
 | **9. Página** | T9.1–T9.2 | Hecha | [2026-12-12](sessions/2026-12-12-centro-de-mando.md) |
-| **10. Voz e intérprete** | T10.1–T10.2 | Pendiente | |
-| **11. Metas** | T11.1 | Pendiente | |
-| **12. Agenda que se ajusta** | T12.1–T12.2 | Pendiente | |
+| **10. Voz e intérprete** | T10.1–T10.2 | Hecha | 2026-12-13 |
+| **11. Metas** | T11.1 | Hecha | 2026-12-13 |
+| **12. Agenda que se ajusta** | T12.1 (T12.2 descartada) | Hecha | 2026-12-13 |
 | **13. Acceso remoto** | T13.1 | Pendiente | |
 | 2. Agent loop + computer use | T2.1–T2.4 | En pausa | |
 | 3. Política de privacidad | T3.1–T3.2 | En pausa | |
@@ -58,21 +58,21 @@ Cada fase deja algo que ya se puede usar. Marca las casillas al avanzar y enlaza
 
 ## Fase 10: voz e intérprete
 
-- [ ] Notas de voz con whisper.cpp
-- [ ] Texto libre con reglas → Ollama, validado contra el esquema
+- [x] Notas de voz con whisper.cpp
+- [x] Texto libre con reglas → Ollama, validado contra el esquema
 
 **Terminado cuando:** una nota de voz desde el gym queda registrada como el evento correcto.
 
 ## Fase 11: metas
 
-- [ ] Lectura de metas (`type: goal`) del vault, % de hitos y página Goals
+- [x] Lectura de metas (`type: goal`) del vault, % de hitos y página Goals
 
 **Terminado cuando:** la página muestra el avance real de mis metas.
 
 ## Fase 12: agenda que se ajusta
 
-- [ ] El adaptador de Claude Desktop lee la respuesta (copiar del chat); módulo `agenda` que reacciona a eventos
-- [ ] Todoist y Calendar en Today
+- [x] El adaptador de Claude Desktop lee la respuesta (copiar del chat); módulo `agenda` que reacciona a eventos
+- ~~Todoist y Calendar en Today~~: descartada por ahora. El harness solo registra, y el acceso a servicios externos pasa por Claude (ver T12.2).
 
 **Terminado cuando:** "no gym" produce un mensaje con la agenda reacomodada.
 
