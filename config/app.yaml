@@ -29,7 +29,8 @@ morning_at: "09:00"         # si no registraste wake, a esta hora ofrece cerrar 
 weekly_review_at: "20:00"   # domingo
 check_every_minutes: 5      # cada cuánto se revisa si toca un recordatorio (llegan hasta 5 min tarde)
 # Solo lectura: avisa por Telegram cuando Claude ya escribió Daily/<día>.md.
-vault_dir: C:/Users/Gokus/OneDrive/Documents/SecondBrain
+# Cada máquina lo define en .env (HARNESS_VAULT_DIR). Sin él, no hay aviso de daily escrita.
+vault_dir: ${HARNESS_VAULT_DIR:-}
 
 # Página local (T9.1). Solo 127.0.0.1: nadie fuera de esta PC puede conectarse.
 web:
@@ -39,8 +40,9 @@ web:
 # Notas de voz (T10.1), en local con whisper.cpp. Apunta a los modelos que ya existen.
 transcriber:
   use: whisper_cpp
-  exe: C:/Users/Gokus/OneDrive/Documents/Marte/video-edit-tool/local-work/shared/transcription/whisper-bin/Release/whisper-cli.exe
-  models_dir: C:/Users/Gokus/OneDrive/Documents/Marte/video-edit-tool/local-work/shared/transcription
+  # HARNESS_WHISPER_DIR en .env: carpeta con los ggml-*.bin y whisper-bin/. Por defecto, models/whisper.
+  exe: ${HARNESS_WHISPER_DIR:-models/whisper}/whisper-bin/Release/whisper-cli.exe
+  models_dir: ${HARNESS_WHISPER_DIR:-models/whisper}
   model: small        # base | small | turbo
   language: en
   threads: 8

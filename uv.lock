@@ -111,6 +111,7 @@ dependencies = [
     { name = "pydantic" },
     { name = "pydantic-settings" },
     { name = "pyperclip" },
+    { name = "python-dotenv" },
     { name = "pyyaml" },
     { name = "tzdata" },
 ]
@@ -123,6 +124,7 @@ requires-dist = [
     { name = "pydantic", specifier = ">=2.14.4" },
     { name = "pydantic-settings", specifier = ">=2.16.3" },
     { name = "pyperclip", specifier = ">=1.11.0" },
+    { name = "python-dotenv", specifier = ">=1.2.4" },
     { name = "pyyaml", specifier = ">=6.0.4" },
     { name = "tzdata", specifier = ">=2026.6" },
 ]

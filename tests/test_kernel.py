@@ -14,6 +14,7 @@ from harness.kernel import (
     Reply,
     UnknownModuleError,
 )
+from harness.kernel.config import MissingEnvVarError, load_app_config
 
 TZ = ZoneInfo("America/Mexico_City")
 NOW = datetime(2026, 12, 12, 10, 0, tzinfo=TZ)
@@ -118,3 +119,26 @@ def test_bus_reparte_a_otro_modulo(tmp_path: Path) -> None:
     assert reply is not None and reply.text == "ok"
     assert [e.key for e in listener.seen] == ["gym"]  # le llega aunque "broken" falló antes
     assert len(kernel.store.read_day(NOW.date())) == 1
+
+
+def test_rutas_de_la_maquina_salen_del_entorno(tmp_path: Path) -> None:
+    app = tmp_path / "app.yaml"
+    app.write_text(
+        "vault_dir: ${HARNESS_VAULT_DIR:-}\n"
+        "transcriber:\n"
+        "  exe: ${HARNESS_WHISPER_DIR:-models/whisper}/whisper-cli.exe\n"
+        "  models_dir: ${HARNESS_WHISPER_DIR:-models/whisper}\n",
+        encoding="utf-8",
+    )
+
+    machine = {"HARNESS_VAULT_DIR": "D:/vault", "HARNESS_WHISPER_DIR": "E:/w"}
+    here = load_app_config(app, env=machine)
+    bare = load_app_config(app, env={})
+
+    assert here.vault_dir == Path("D:/vault")
+    assert here.transcriber is not None and here.transcriber.exe == Path("E:/w/whisper-cli.exe")
+    assert bare.vault_dir is None  # sin variable: sin vault, no una ruta inventada
+    assert bare.transcriber is not None and bare.transcriber.models_dir == Path("models/whisper")
+    app.write_text("vault_dir: ${HARNESS_VAULT_DIR}\n", encoding="utf-8")
+    with pytest.raises(MissingEnvVarError):
+        load_app_config(app, env={})

@@ -1,12 +1,23 @@
-"""Configuración del centro de mando: ``config/app.yaml``."""
+"""Configuración del centro de mando: ``config/app.yaml``.
 
+``app.yaml`` se versiona y es igual en todas las máquinas. Lo que cambia de una PC a otra
+(rutas del vault, de whisper...) va en ``.env`` y se usa en el YAML como ``${NOMBRE}`` o
+``${NOMBRE:-valor por defecto}``.
+"""
+
+import os
+import re
+from collections.abc import Mapping
 from datetime import time
 from pathlib import Path
 from typing import Any, Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import yaml
+from dotenv import dotenv_values
 from pydantic import BaseModel, ConfigDict, field_validator
+
+ENV_VAR = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)(?::-([^}]*))?\}")
 
 
 class AssistantGuiConfig(BaseModel):
@@ -95,6 +106,11 @@ class AppConfig(BaseModel):
             raise ValueError(f"Zona horaria desconocida: {value}") from e
         return value
 
+    @field_validator("vault_dir", mode="before")
+    @classmethod
+    def _vacio_es_none(cls, value: Any) -> Any:
+        return None if value == "" else value  # ${HARNESS_VAULT_DIR:-} sin definir
+
     @field_validator("modules")
     @classmethod
     def _sin_repetidos(cls, value: list[str]) -> list[str]:
@@ -108,8 +124,44 @@ class AppConfig(BaseModel):
         return ZoneInfo(self.timezone)
 
 
-def load_app_config(path: Path) -> AppConfig:
-    """Lee y valida ``app.yaml``. Lanza ``pydantic.ValidationError`` si es inválido."""
+class MissingEnvVarError(ValueError):
+    """``app.yaml`` usa ``${NOMBRE}`` sin valor por defecto y la variable no existe."""
+
+
+def expand_env(value: Any, env: Mapping[str, str | None]) -> Any:
+    """Reemplaza ``${NOMBRE}`` y ``${NOMBRE:-defecto}`` en todos los textos del YAML ya leído.
+
+    Se hace después de parsear, así un valor con barras invertidas no rompe el YAML.
+    """
+    if isinstance(value, dict):
+        return {k: expand_env(v, env) for k, v in value.items()}
+    if isinstance(value, list):
+        return [expand_env(v, env) for v in value]
+    if not isinstance(value, str):
+        return value
+
+    def replace(match: re.Match[str]) -> str:
+        name, default = match.group(1), match.group(2)
+        found = env.get(name)
+        if found:
+            return found
+        if default is not None:
+            return default
+        raise MissingEnvVarError(
+            f"app.yaml usa ${{{name}}}, pero no está en .env ni en el entorno"
+        )
+
+    return ENV_VAR.sub(replace, value)
+
+
+def load_app_config(path: Path, env: Mapping[str, str | None] | None = None) -> AppConfig:
+    """Lee, expande ``${...}`` y valida ``app.yaml``.
+
+    Sin ``env``, usa ``.env`` (en la carpeta actual, igual que ``Settings``) y el entorno;
+    el entorno gana. Lanza ``pydantic.ValidationError`` si es inválido.
+    """
+    if env is None:
+        env = {**dotenv_values(".env"), **os.environ}
     with path.open(encoding="utf-8") as f:
         data = yaml.safe_load(f) or {}
-    return AppConfig.model_validate(data)
+    return AppConfig.model_validate(expand_env(data, env))
