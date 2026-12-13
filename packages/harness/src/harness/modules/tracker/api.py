@@ -15,7 +15,7 @@ from harness.kernel.module import Intent
 if TYPE_CHECKING:
     from harness.modules.tracker.module import TrackerModule
 
-MAX_HEATMAP_DAYS = 366
+MAX_HEATMAP_DAYS = 53 * 7  # un año en la grilla del front (T9.2)
 
 
 class CheckIn(BaseModel):
@@ -40,6 +40,7 @@ def build_router(module: "TrackerModule") -> APIRouter:
                 "state": s.state,
                 "note": s.note,
                 "auto": s.habit.is_auto,
+                "streak": module.streak(s.habit, day),
             }
             for s in module.status(day)
         ]

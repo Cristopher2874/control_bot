@@ -46,6 +46,12 @@ def create_app(kernel: Kernel, dist_dir: Path | None = None) -> FastAPI:
     def modules() -> list[dict[str, str]]:
         return [{"name": m.name, "label": m.label} for m in kernel.modules.values()]
 
+    @app.get("/api/today")
+    def today() -> dict[str, Any]:
+        """El día en curso según el corte de ``day_starts_at``, no la fecha del navegador."""
+        day = kernel.days.today()
+        return {"day": day, "state": kernel.days.state(day)}
+
     @app.get("/api/day/{day}")
     def day_state(day: date) -> dict[str, Any]:
         return {"day": day, "state": kernel.days.state(day)}

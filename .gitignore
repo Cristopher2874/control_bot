@@ -8,3 +8,7 @@ __pycache__/
 
 skills
 /*.log
+
+# Front (T9.2)
+apps/web-ui/node_modules/
+apps/web-ui/dist/
