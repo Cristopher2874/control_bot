@@ -6,6 +6,8 @@ Documentación viva del proyecto. Se escribe poco a poco: cada sesión de trabaj
 
 | Carpeta / archivo | Qué contiene | Cuándo se actualiza |
 |---|---|---|
+| [plan.md](plan.md) | **Diseño del rumbo actual** (centro de mando) | Al cambiar el diseño |
+| [learn/](learn/) | Explicación de cada tarea terminada: qué, cómo, por qué, diagramas | Al cerrar cada tarea |
 | [tasks/](tasks/) | **Punto de entrada para implementar.** Tareas por fase, tipo ticket, autocontenidas | Al planear una fase y al cerrar cada tarea |
 | [architecture/](architecture/) | Cómo está diseñado el sistema **hoy** | Cuando cambia el diseño o se construye una pieza nueva |
 | [decisions/](decisions/) | ADRs: una decisión por archivo, con contexto y alternativas | Cada vez que se toma una decisión no obvia |

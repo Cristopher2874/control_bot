@@ -1,6 +1,6 @@
 # ADR-0003: Enrutamiento local/cloud por privacidad
 
-- **Estado:** Aceptado
+- **Estado:** Aceptado (con una excepción para el centro de mando, ver ADR-0009)
 - **Fecha:** 2026-11-21
 - **Sesión:** [2026-11-21 diagnóstico y arquitectura](../sessions/2026-11-21-diagnostico-y-arquitectura.md)
 

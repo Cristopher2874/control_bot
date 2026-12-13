@@ -1,6 +1,8 @@
 # Visión general y capas
 
 > Estado: propuesto (2026-11-21). Nada de esto está implementado todavía.
+>
+> **Rumbo actual (2026-12-12):** el diseño vigente es el del [centro de mando](../plan.md), con núcleo y módulos enchufables ([ADR-0007](../decisions/0007-nucleo-con-modulos-enchufables.md)). Este documento describe el plan anterior, en pausa.
 
 ## Objetivo
 

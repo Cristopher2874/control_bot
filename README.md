@@ -1,8 +1,8 @@
 # PEI Harness
 
-Harness modular en Python para usar modelos locales de Ollama (solo CPU, hardware medio-bajo) en tareas concretas: computer use en Windows, chat con memoria y, más adelante, APIs y hardware. Lo privado se queda en local; las capacidades se agregan como plugins.
+Centro de mando personal en Python: hábitos, diario y metas registrados desde Telegram (texto o voz) y vistos en una página local. El núcleo es modular: cada flujo es un módulo enchufable. Claude guarda el diario en Obsidian; Ollama y whisper.cpp corren en local.
 
-El código del bot anterior está en `legacy/`, solo como referencia.
+El diseño está en [docs/plan.md](docs/plan.md). El código del bot anterior está en `legacy/`, solo como referencia.
 
 ## Instalación
 
@@ -10,15 +10,18 @@ El código del bot anterior está en `legacy/`, solo como referencia.
 uv sync
 ```
 
-## Objetivo de la Fase 1
+## Uso (al terminar la Fase 6)
 
 ```powershell
-uv run harness chat "hola"
+uv run harness check gym yes
 ```
 
-Responde con un modelo local y deja una traza JSONL del run (todavía no implementado, ver T1.3).
+```powershell
+uv run harness today
+```
 
 ## Documentación
 
 - [Tareas](docs/tasks/README.md): punto de entrada para trabajar en el repo.
-- [Arquitectura](docs/architecture/overview.md)
+- [Plan del centro de mando](docs/plan.md)
+- [Lo construido, explicado](docs/learn/README.md)

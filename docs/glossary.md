@@ -17,3 +17,11 @@
 | **Contexto contaminado** | Un run que ya contiene datos privados; queda fijado a modelos locales hasta el final. |
 | **Canal** | `stable` (producción) o `lab` (experimental, solo con `--lab`). |
 | **Nivel de permiso** | `read` (sin preguntar), `act` (se audita) o `dangerous` (siempre pide confirmación). |
+| **Centro de mando** | El uso actual del proyecto: hábitos, diario y metas desde Telegram y una página local. Ver [plan](plan.md). |
+| **Kernel** | El centro del sistema: carga módulos, guarda eventos, sabe qué día está abierto y reparte mensajes. No conoce ningún flujo concreto. |
+| **Módulo** | Un flujo enchufable (tracker, journal, goals, agenda) que aporta botones, reglas, API, página y su parte del cierre del día. Reemplaza a las capabilities. |
+| **Evento (del centro de mando)** | Un registro con `kind` `check` (hábito sí o no) o `log` (algo que pasó con su hora), guardado en el JSONL del día. |
+| **Intent** | Lo que el usuario quiere hacer (`tracker:check:gym:no`), producido por un botón, una regla o el intérprete, y validado antes de guardar. |
+| **Puerto** | La interfaz de algo que el sistema necesita sin saber quién lo hace (`Assistant`, `Transcriber`, `Interpreter`, `Notifier`). |
+| **Adaptador** | La implementación concreta de un puerto, elegida en la config (`claude_desktop_gui`, `whisper_cpp`). |
+| **Cierre del día** | El paso que responde lo pendiente, arma el resumen y lo manda a Claude para escribir la daily. Después, el día ya no acepta eventos. |

@@ -1,0 +1,11 @@
+# Aprender de lo construido
+
+Una explicación por tarea terminada, escrita por el agente al dejarla En revisión. Cada archivo (`<ID>.md`) tiene estas secciones:
+
+1. **Qué se construyó:** en dos o tres frases.
+2. **Cómo funciona:** con al menos un diagrama Mermaid visual y poco técnico.
+3. **Por qué así:** las decisiones y la alternativa que se descartó.
+4. **Conceptos de arquitectura:** los patrones que aparecen (puertos y adaptadores, composition root, bus de eventos…), explicados con este código como ejemplo.
+
+| Tarea | Explicación |
+|---|---|

@@ -1,62 +1,83 @@
 # Roadmap
 
-Cada fase deja algo que ya se puede ejecutar. Marca las casillas al avanzar y enlaza la bitácora de la sesión donde se cerró. El trabajo concreto de cada fase está dividido en tareas en [tasks/](tasks/README.md).
+Cada fase deja algo que ya se puede usar. Marca las casillas al avanzar y enlaza la bitácora de la sesión donde se cerró. El trabajo concreto de cada fase está en [tasks/](tasks/README.md); el diseño, en [plan.md](plan.md).
+
+**Rumbo actual (2026-12-12):** centro de mando de hábitos, diario y metas, fases 6 a 13. Las fases 2 a 5 del plan anterior quedan en pausa: computer use, chat y memoria volverán como módulos del mismo núcleo ([ADR-0007](decisions/0007-nucleo-con-modulos-enchufables.md)).
 
 | Fase | Tareas | Estado | Sesión de cierre |
 |---|---|---|---|
-| 1. Base + CLI | T1.1–T1.4 | Pendiente | |
-| 2. Agent loop + computer use | T2.1–T2.4 | Pendiente | |
-| 3. Política de privacidad | T3.1–T3.2 | Pendiente | |
-| 4. Chat con memoria | T4.1–T4.2 | Pendiente | |
-| 5. Telegram + cola de jobs | T5.1–T5.3 | Pendiente | |
-| Continuo. Evals en el lab | TE.1–TE.2 | Pendiente | |
+| 1. Base | T1.1–T1.2 | Hecha (T1.3 y T1.4 absorbidas, ver abajo) | |
+| **6. Núcleo modular** | T6.1–T6.2 | Pendiente | |
+| **7. Telegram** | T7.1–T7.2 | Pendiente | |
+| **8. Cierre del día** | T8.1–T8.2 | Pendiente | |
+| **9. Página** | T9.1–T9.2 | Pendiente | |
+| **10. Voz e intérprete** | T10.1–T10.2 | Pendiente | |
+| **11. Metas** | T11.1 | Pendiente | |
+| **12. Agenda que se ajusta** | T12.1–T12.2 | Pendiente | |
+| **13. Acceso remoto** | T13.1 | Pendiente | |
+| 2. Agent loop + computer use | T2.1–T2.4 | En pausa | |
+| 3. Política de privacidad | T3.1–T3.2 | En pausa | |
+| 4. Chat con memoria | T4.1–T4.2 | En pausa | |
+| 5. Telegram + cola de jobs | T5.1–T5.3 | En pausa (T5.2 reemplazada por T7.1) | |
+| Continuo. Evals en el lab | TE.1–TE.2 | En pausa | |
 
-## Fase 1: base y CLI
+## Fase 1: base
 
-- [ ] Workspace de uv: `packages/harness`, `apps/cli`, `lab/`
-- [ ] Código viejo movido a `legacy/`
-- [ ] ruff, pytest y pyright configurados
-- [ ] `core`: dataclasses Task, Message, ToolCall, Run, Event
-- [ ] Proveedor Ollama detrás de `Protocol`, con perfiles local/cloud en `models.yaml`
-- [ ] Telemetría: trazas JSONL por run, redacción de secretos
-- [ ] Contrato de capabilities y registry (vacío)
-- [ ] `lab/sandbox.py`
+- [x] Workspace de uv, código viejo en `legacy/`, ruff, pytest y pyright (T1.1)
+- [x] `core`, config, perfiles y proveedor Ollama (T1.2)
+- T1.3 (telemetría y `harness chat`): la telemetría se absorbe en T6.1; el chat con Ollama queda fuera.
+- T1.4 (contrato de capabilities y lab): reemplazado por el contrato de módulos de T6.1.
 
-**Terminado cuando:** `uv run pytest` pasa y `uv run harness chat "hola"` responde con un modelo local y deja su traza.
+## Fase 6: núcleo modular
 
-## Fase 2: agent loop y computer use
+- [ ] Kernel: contrato `Module`, eventos, registro JSONL, días, bus, config de módulos, trazas
+- [ ] Módulo `tracker` con hábitos genéricos en `config/habits.yaml` y la CLI
 
-- [ ] Ciclo de agente con tool calls, reintentos y salida estructurada
-- [ ] Permisos `read` / `act` / `dangerous`, confirmación en CLI y auditoría
-- [ ] Dry-run y kill switch
-- [ ] 4 o 5 tools de computer use ([diseño](architecture/computer-use.md))
+**Terminado cuando:** `uv run harness check gym yes` guarda un evento y `uv run harness today` muestra los hábitos del día.
 
-**Terminado cuando:** "Abre Spotify y sube el volumen" funciona con confirmación donde corresponde.
+## Fase 7: Telegram
 
-## Fase 3: política de privacidad
+- [ ] Canal de Telegram con allowlist de un solo `chat_id` y botones que aporta cada módulo
+- [ ] Módulo `journal`: despertar, comidas, ideas, ánimo y notas
 
-- [ ] Reglas de sensibilidad + clasificador local
-- [ ] Contexto contaminado
-- [ ] `policy.yaml` y razón de enrutamiento en cada traza
+**Terminado cuando:** registro un día completo desde el celular.
 
-**Terminado cuando:** hay tests que demuestran que nada privado llega a un modelo cloud.
+## Fase 8: cierre del día
 
-## Fase 4: chat con memoria
+- [ ] Cierre obligatorio: preguntas pendientes, resumen y prompt a Claude Desktop por el puerto `Assistant`
+- [ ] Recordatorios a su hora, alerta de cierre con opciones (cerrar, en 1 h, mañana) y revisión del domingo
 
-- [ ] Conversaciones en SQLite con etiquetas de sensibilidad
-- [ ] Armado de contexto que respeta la política
+**Terminado cuando:** cierro el día desde Telegram y la daily aparece en Obsidian con su frontmatter.
 
-**Terminado cuando:** las conversaciones persisten entre ejecuciones y respetan la política.
+## Fase 9: página
 
-## Fase 5: Telegram y cola de jobs
+- [ ] API FastAPI que monta las rutas de cada módulo
+- [ ] Front React + TS + Tailwind + shadcn con Today y Heatmap
 
-- [ ] Adaptador de Telegram sobre runtime y eventos
-- [ ] Confirmaciones con botones
-- [ ] Cola de jobs de un solo worker
+**Terminado cuando:** abro `http://127.0.0.1:8765` en casa y veo hoy y el heatmap.
 
-**Terminado cuando:** lo mismo que la CLI funciona desde el celular.
+## Fase 10: voz e intérprete
 
-## Continuo: evals en el lab
+- [ ] Notas de voz con whisper.cpp
+- [ ] Texto libre con reglas → Ollama, validado contra el esquema
 
-- [ ] Runner de evals con tareas en YAML y verificadores
-- [ ] Tabla por modelo: precisión, latencia, tokens/s
+**Terminado cuando:** una nota de voz desde el gym queda registrada como el evento correcto.
+
+## Fase 11: metas
+
+- [ ] Lectura de metas (`type: goal`) del vault, % de hitos y página Goals
+
+**Terminado cuando:** la página muestra el avance real de mis metas.
+
+## Fase 12: agenda que se ajusta
+
+- [ ] Adaptador `claude_cli` y módulo `agenda` que reacciona a eventos
+- [ ] Todoist y Calendar en Today
+
+**Terminado cuando:** "no gym" produce un mensaje con la agenda reacomodada.
+
+## Fase 13: acceso remoto
+
+- [ ] Tailscale para abrir la página desde el celular fuera de casa
+
+**Terminado cuando:** veo la página desde el celular con datos móviles, sin exponerla a internet.

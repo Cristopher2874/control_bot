@@ -1,6 +1,6 @@
 # ADR-0006: CLI primero, Telegram como adaptador
 
-- **Estado:** Aceptado
+- **Estado:** Reemplazado parcialmente por ADR-0009 (Telegram y web pasan a ser los canales principales)
 - **Fecha:** 2026-11-21
 - **Sesión:** [2026-11-21 diagnóstico y arquitectura](../sessions/2026-11-21-diagnostico-y-arquitectura.md)
 

@@ -1,6 +1,6 @@
 # ADR-0004: Capabilities como plugins con contrato común
 
-- **Estado:** Aceptado
+- **Estado:** Reemplazado por ADR-0007
 - **Fecha:** 2026-11-21
 - **Sesión:** [2026-11-21 diagnóstico y arquitectura](../sessions/2026-11-21-diagnostico-y-arquitectura.md)
 
