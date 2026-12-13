@@ -123,6 +123,10 @@ class Channel:
         except Exception as error:  # el bot no debe caerse por un error de un módulo
             self.kernel.trace("dispatch_failed", module=intent.module, error=type(error).__name__)
             return Reply(f"Something went wrong ({type(error).__name__}).")
-        if reply is not None and reply.awaiting is not None:
+        if reply is None:
+            # Un módulo que no atiende la acción no debe dejar al usuario sin respuesta.
+            self.kernel.trace("unhandled_intent", module=intent.module, action=intent.action)
+            return Reply("Nothing to do for that.")
+        if reply.awaiting is not None:
             state.awaiting = reply.awaiting
         return reply

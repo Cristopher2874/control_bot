@@ -67,6 +67,18 @@ def test_teclado_sale_de_modulos_activos(tmp_path: Path) -> None:
     assert build_keyboard(without_tracker.commands()) == [["💡 Idea"]]
 
 
+def test_boton_habits_muestra_pendientes_y_guarda_respuesta(channel: Channel) -> None:
+    reply = channel.handle_text(ME, "✅ Habits")
+
+    assert reply is not None and "Gym" in reply.text
+    [[yes, no]] = reply.buttons
+    assert no.data == "tracker:check:gym:no"
+
+    channel.handle_callback(ME, no.data)
+    [event] = channel.kernel.store.read_day(NOW.date())
+    assert (event.key, event.value, event.source) == ("gym", False, "telegram")
+
+
 def test_callback_a_intent() -> None:
     assert parse_callback("tracker:check:gym:no") == Intent(
         "tracker", "check", "gym", False, source="telegram"

@@ -73,7 +73,7 @@ class TrackerModule(Module):
     # --- contrato de módulo ---------------------------------------------------------
 
     def commands(self) -> list[Command]:
-        return [Command("habits", "✅ Habits", self.name)]
+        return [Command("show", "✅ Habits", self.name)]
 
     def _build_parse_re(self) -> re.Pattern[str]:
         aliases: dict[str, str] = {}
