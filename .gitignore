@@ -13,5 +13,11 @@ skills
 apps/web-ui/node_modules/
 apps/web-ui/dist/
 
+# Llaves de Google (T14.1). Lo ideal es guardarlas fuera del repo; esto es solo respaldo.
+secrets/
+*service-account*.json
+*service_account*.json
+*credentials*.json
+
 # Modelos locales (pesados, cada máquina los tiene donde quiera)
 models/

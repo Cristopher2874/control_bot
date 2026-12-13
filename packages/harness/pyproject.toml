@@ -5,6 +5,7 @@ description = "Librería del harness: núcleo, proveedores y capabilities"
 requires-python = ">=3.13"
 dependencies = [
     "fastapi>=0.168.0",
+    "google-auth[requests]>=2.63.5",
     "httpx>=0.28.1",
     "pyautogui>=0.9.54",
     "pydantic>=2.14.4",
