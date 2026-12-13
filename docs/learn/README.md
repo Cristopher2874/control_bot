@@ -12,3 +12,5 @@ Una explicación por tarea terminada, escrita por el agente al dejarla En revisi
 | T6.1 | [El kernel](T6.1.md) |
 | T6.2 | [El primer módulo, el tracker](T6.2.md) |
 | T7.1 | [El canal de Telegram](T7.1.md) |
+| T7.2 | [El diario (módulo journal)](T7.2.md) |
+| T8.1 | [Cerrar el día](T8.1.md) |

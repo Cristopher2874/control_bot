@@ -2,11 +2,25 @@
 
 from datetime import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import yaml
 from pydantic import BaseModel, ConfigDict, field_validator
+
+
+class AssistantGuiConfig(BaseModel):
+    """Tiempos y atajos para manejar Claude Desktop por GUI. Ajústalos a tu PC."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    search_hotkey: list[str] = ["win", "s"]
+    app_name: str = "Claude"
+    search_wait_s: float = 1.5
+    startup_wait_s: float = 10.0
+    new_chat_hotkey: list[str] = ["ctrl", "n"]
+    new_chat_wait_s: float = 2.0
+    paste_wait_s: float = 1.0
 
 
 class AppConfig(BaseModel):
@@ -17,6 +31,8 @@ class AppConfig(BaseModel):
     data_dir: Path = Path(".harness")
     modules: list[str] = []
     module_config: dict[str, dict[str, Any]] = {}
+    assistant: Literal["outbox_only", "claude_desktop_gui"] = "outbox_only"
+    assistant_gui: AssistantGuiConfig = AssistantGuiConfig()
 
     @field_validator("timezone")
     @classmethod

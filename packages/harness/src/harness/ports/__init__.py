@@ -1,5 +1,6 @@
 """Puertos: interfaces de lo que el sistema necesita, sin atarse a quién lo hace."""
 
+from harness.ports.assistant import Assistant, AssistantResult
 from harness.ports.notifier import Notifier
 
-__all__ = ["Notifier"]
+__all__ = ["Assistant", "AssistantResult", "Notifier"]

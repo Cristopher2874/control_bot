@@ -35,10 +35,10 @@ Rumbo actual: centro de mando, fases 6 a 13 ([plan](../plan.md)). Las fases 2 a 
 | [T6.1](fase-6-nucleo/T6.1-kernel-modulos-eventos.md) | Kernel: módulos, eventos y días | T1.2 | Hecha |
 | [T6.2](fase-6-nucleo/T6.2-modulo-tracker-y-cli.md) | Módulo tracker y CLI | T6.1 | Hecha |
 | **Fase 7: Telegram** | | | |
-| [T7.1](fase-7-telegram/T7.1-canal-telegram.md) | Canal de Telegram | T6.2 | En revisión |
-| [T7.2](fase-7-telegram/T7.2-modulo-journal.md) | Módulo journal (diario) | T7.1 | Pendiente |
+| [T7.1](fase-7-telegram/T7.1-canal-telegram.md) | Canal de Telegram | T6.2 | Hecha |
+| [T7.2](fase-7-telegram/T7.2-modulo-journal.md) | Módulo journal (diario) | T7.1 | Hecha |
 | **Fase 8: cierre del día** | | | |
-| [T8.1](fase-8-cierre/T8.1-cierre-del-dia-y-assistant.md) | Cierre del día y puerto Assistant | T7.2 | Pendiente |
+| [T8.1](fase-8-cierre/T8.1-cierre-del-dia-y-assistant.md) | Cierre del día y puerto Assistant | T7.2 | En revisión |
 | [T8.2](fase-8-cierre/T8.2-recordatorios-y-alerta-de-cierre.md) | Recordatorios, alerta de cierre y revisión semanal | T8.1 | Pendiente |
 | **Fase 9: página** | | | |
 | [T9.1](fase-9-pagina/T9.1-api-web.md) | API web con FastAPI | T8.2 | Pendiente |

@@ -54,6 +54,7 @@ class Intent:
     note: str | None = None
     source: Source = "system"
     ts: datetime | None = None
+    day: date | None = None  # forzar el día (al cerrar un día anterior); si no, sale de ts
 
 
 @dataclass(frozen=True)
@@ -100,12 +101,16 @@ class Ctx:
         note: str | None = None,
         source: Source = "system",
         ts: datetime | None = None,
+        day: date | None = None,
     ) -> Event:
-        """Arma un evento con su día ya calculado. No lo guarda: para eso está ``record``."""
+        """Arma un evento con su día ya calculado. No lo guarda: para eso está ``record``.
+
+        ``day`` fuerza el día (por ejemplo, al responder el cierre de ayer).
+        """
         ts = ts or self.now()
         return Event(
             ts=ts,
-            day=self.day_for(ts),
+            day=day or self.day_for(ts),
             module=module,
             kind=kind,
             key=key,

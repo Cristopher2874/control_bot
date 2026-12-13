@@ -11,14 +11,19 @@ from pathlib import Path
 
 from harness.config import Settings
 from harness.kernel.bus import EventBus
+from harness.kernel.closing import DayCloser
 from harness.kernel.config import AppConfig, load_app_config
 from harness.kernel.days import DayBook, DayClosedError
 from harness.kernel.events import Event
 from harness.kernel.module import Command, Ctx, Intent, Module, Reply
 from harness.kernel.store import EventStore, JsonlEventStore
 from harness.kernel.telemetry import Tracer
+from harness.ports.assistant import Assistant
 
 Registry = Mapping[str, type[Module]]
+
+# El kernel aporta el botón de cierre como un pseudo-módulo llamado "day".
+CLOSE_COMMAND = Command("close", "🌙 Close day", "day")
 
 
 class UnknownModuleError(ValueError):
@@ -44,6 +49,7 @@ class Kernel:
         self.trace = tracer
         self.bus = EventBus(on_error=self._on_handler_error)
         self.ctx = Ctx(store=store, days=days, config=config, record=self.record, trace=tracer)
+        self.closer: DayCloser | None = None  # lo conecta from_config si hay Assistant
         self.modules: dict[str, Module] = {}
         for name in config.modules:
             cls = registry.get(name)
@@ -62,6 +68,7 @@ class Kernel:
         registry: Registry,
         data_dir: Path | None = None,
         clock: Callable[[], datetime] | None = None,
+        assistant: Assistant | None = None,
     ) -> "Kernel":
         config = load_app_config(config_dir / "app.yaml")
         data_dir = data_dir or config.data_dir
@@ -70,7 +77,12 @@ class Kernel:
             data_dir / "days" / "state.json", config.tz, config.day_starts_at, store, clock
         )
         tracer = Tracer(data_dir / "traces", clock=days.now)
-        return cls(config, store, days, tracer, registry)
+        kernel = cls(config, store, days, tracer, registry)
+        if assistant is not None:
+            kernel.closer = DayCloser(
+                kernel, assistant, config_dir / "prompts" / "close_day.md", data_dir / "outbox"
+            )
+        return kernel
 
     def _on_handler_error(self, module: str, error: Exception) -> None:
         self.trace("event_handler_failed", module=module, error=type(error).__name__)
@@ -91,6 +103,8 @@ class Kernel:
         return event
 
     def dispatch(self, intent: Intent) -> Reply | None:
+        if intent.module == CLOSE_COMMAND.module and self.closer is not None:
+            return self.closer.step(intent.day).reply
         module = self.modules.get(intent.module)
         if module is None:
             raise ModuleNotActiveError(f"El módulo '{intent.module}' no está activo")
@@ -105,12 +119,18 @@ class Kernel:
         return None
 
     def commands(self) -> list[Command]:
-        return [command for module in self.modules.values() for command in module.commands()]
+        commands = [c for module in self.modules.values() for c in module.commands()]
+        return commands + [CLOSE_COMMAND] if self.closer is not None else commands
 
 
 def build_kernel(settings: Settings | None = None) -> Kernel:
     """Composition root: arma el kernel real con la config del repo y los módulos disponibles."""
-    from harness.modules import AVAILABLE  # import tardío: el kernel no depende de los módulos
+    # Imports tardíos: el kernel no depende de los módulos ni de los adaptadores concretos.
+    from harness.adapters import build_assistant
+    from harness.modules import AVAILABLE
 
     settings = settings or Settings()
-    return Kernel.from_config(settings.config_dir, registry=AVAILABLE)
+    config = load_app_config(settings.config_dir / "app.yaml")
+    return Kernel.from_config(
+        settings.config_dir, registry=AVAILABLE, assistant=build_assistant(config)
+    )

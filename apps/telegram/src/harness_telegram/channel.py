@@ -5,7 +5,7 @@ Traduce texto, botones del teclado y botones inline a ``Intent`` y los despacha 
 
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
-from datetime import datetime
+from datetime import date, datetime
 
 from harness.kernel import (
     Command,
@@ -49,6 +49,7 @@ def parse_callback(data: str) -> Intent:
 @dataclass
 class ChatState:
     awaiting: Intent | None = None
+    closing: date | None = None  # día que se está cerrando, pregunta por pregunta
 
 
 class Channel:
@@ -82,18 +83,28 @@ class Channel:
 
         if text == SKIP:
             state.awaiting = None
-            return Reply("Skipped.")
+            return self._advance(state, Reply("Skipped.")) if state.closing else Reply("Skipped.")
         if command is not None:
             state.awaiting = None  # tocar otro botón cancela lo que se esperaba
+            if command.module == "day" and self.kernel.closer is not None:
+                state.closing = self.kernel.closer.target_day()
+                return self._advance(state)
+            state.closing = None  # y también un cierre a medias
             intent = Intent(command.module, command.name, source="telegram", ts=ts)
         elif state.awaiting is not None:
             intent = replace(state.awaiting, note=text, source="telegram", ts=ts)
             state.awaiting = None
         else:
             understood = self.kernel.interpret(text)
+            fell_back = understood is None and "journal" in self.kernel.modules
+            if understood is not None:
+                who = understood.module
+            else:
+                who = "fallback_note" if fell_back else None
+            self.kernel.trace("interpret_result", module=who)  # nunca el texto
             if understood is not None:
                 intent = replace(understood, source="telegram", ts=ts)
-            elif "journal" in self.kernel.modules:
+            elif fell_back:
                 # Nada se pierde: lo que nadie entendió queda como nota del diario (T7.2).
                 intent = Intent("journal", "log", key="note", note=text, source="telegram", ts=ts)
             else:
@@ -114,6 +125,9 @@ class Channel:
         return self._dispatch(state, intent)
 
     def _dispatch(self, state: ChatState, intent: Intent) -> Reply | None:
+        if state.closing is not None:
+            # Mientras se cierra un día, las respuestas van a ese día (puede ser ayer).
+            intent = replace(intent, day=state.closing)
         try:
             reply = self.kernel.dispatch(intent)
         except DayClosedError:
@@ -129,4 +143,21 @@ class Channel:
             return Reply("Nothing to do for that.")
         if reply.awaiting is not None:
             state.awaiting = reply.awaiting
+        elif state.closing is not None:
+            return self._advance(state, reply)
         return reply
+
+    def _advance(self, state: ChatState, before: Reply | None = None) -> Reply:
+        """Siguiente paso del cierre: otra pregunta o, si no queda ninguna, cerrar."""
+        assert self.kernel.closer is not None
+        try:
+            step = self.kernel.closer.step(state.closing)
+        except Exception as error:
+            state.closing = None
+            self.kernel.trace("close_failed", error=type(error).__name__)
+            return Reply(f"Could not close the day ({type(error).__name__}).")
+        if step.closed:
+            state.closing = None
+        if before is None:
+            return step.reply
+        return Reply(f"{before.text}\n\n{step.reply.text}", buttons=step.reply.buttons)

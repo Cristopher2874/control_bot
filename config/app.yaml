@@ -3,7 +3,19 @@
 timezone: America/Mexico_City
 day_starts_at: "04:00"   # entre comillas: sin ellas YAML lo lee como número
 data_dir: .harness
-modules: [tracker]       # módulos activos, en orden; el registro está en harness/modules
+modules: [tracker, journal]  # módulos activos, en orden; el registro está en harness/modules
 module_config:           # config de cada módulo
   tracker:
     habits_file: config/habits.yaml
+
+# Quién escribe la daily al cerrar el día (T8.1): outbox_only (solo guarda el prompt)
+# o claude_desktop_gui (abre Claude Desktop y pega el prompt).
+assistant: claude_desktop_gui
+assistant_gui:
+  search_hotkey: [win, s]
+  app_name: Claude
+  search_wait_s: 1.5
+  startup_wait_s: 10        # espera a que Claude Desktop abra
+  new_chat_hotkey: [ctrl, n]
+  new_chat_wait_s: 2
+  paste_wait_s: 1

@@ -2,12 +2,18 @@
 
     harness today
     harness check gym no --note "stayed with friends"
+    harness log meal oatmeal with banana
+    harness log mood 4 tired but ok
+    harness close --dry-run
 """
 
 import argparse
 import io
 import sys
+from dataclasses import replace
+from datetime import date
 
+from harness.adapters import OutboxOnlyAssistant
 from harness.kernel import DayClosedError, Intent, Kernel, build_kernel
 
 YES = {"yes", "y"}
@@ -21,7 +27,32 @@ def _parser() -> argparse.ArgumentParser:
     check.add_argument("key", help="habit key, e.g. gym")
     check.add_argument("answer", choices=["yes", "no", "y", "n"])
     check.add_argument("--note", help="optional note")
+    log = sub.add_parser("log", help="add a journal entry: wake, meal, idea, mood, note")
+    log.add_argument("key", choices=["wake", "meal", "idea", "mood", "note"])
+    log.add_argument("text", nargs="*", help="note text; for mood, a 1-5 number first")
+    close = sub.add_parser("close", help="close the day and send it to the assistant")
+    close.add_argument("--day", type=date.fromisoformat, help="YYYY-MM-DD (default: oldest open)")
+    close.add_argument(
+        "--dry-run", action="store_true", help="only save the prompt; do not send or close"
+    )
     return parser
+
+
+def _close(kernel: Kernel, day: date | None, dry_run: bool) -> int:
+    closer = kernel.closer
+    assert closer is not None
+    if dry_run:
+        closer.assistant = OutboxOnlyAssistant()
+        path, questions = closer.preview(day)
+        print(f"Prompt saved at {path} (nothing sent, day still open).")
+        for q in questions:
+            print(f"Pending: {q.text}")
+        return 0
+    step = closer.step(day)
+    print(step.reply.text)
+    if not step.closed:
+        print("Answer it with 'harness check' or 'harness log', then run 'harness close' again.")
+    return 0 if step.closed else 1
 
 
 def _require(kernel: Kernel, module: str) -> bool:
@@ -38,10 +69,20 @@ def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     kernel = build_kernel()
 
-    if not _require(kernel, "tracker"):
+    if args.command == "close":
+        return _close(kernel, args.day, args.dry_run)
+    module = "journal" if args.command == "log" else "tracker"
+    if not _require(kernel, module):
         return 1
     if args.command == "today":
         intent = Intent("tracker", "show", source="cli")
+    elif args.command == "log":
+        # Mismas reglas que un mensaje de Telegram: "meal oatmeal", "mood 4 tired".
+        understood = kernel.modules["journal"].parse(" ".join([args.key, *args.text]))
+        if understood is None:
+            print(f"Could not read that. Example: harness log {args.key} <text>")
+            return 1
+        intent = replace(understood, source="cli")
     else:
         intent = Intent(
             "tracker", "check", key=args.key, value=args.answer in YES, note=args.note,

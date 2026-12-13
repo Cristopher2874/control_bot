@@ -77,7 +77,8 @@ def build_app(settings: Settings) -> Application:
         if message is None or message.text is None:
             return
         text = SKIP if message.text.startswith(SKIP) else message.text
-        reply = channel.handle_text(message.chat_id, text, ts=message.date)
+        # En un hilo: cerrar el día maneja Claude Desktop (~15 s) y no debe congelar el bot.
+        reply = await asyncio.to_thread(channel.handle_text, message.chat_id, text, message.date)
         if reply is not None:
             html, markup = render(reply)
             await message.reply_text(html, parse_mode=ParseMode.HTML, reply_markup=markup)
@@ -88,7 +89,9 @@ def build_app(settings: Settings) -> Application:
         if query is None or query.data is None or not channel.is_allowed(chat.id if chat else None):
             return  # chat no autorizado: ni siquiera se responde al botón
         await query.answer()
-        reply = channel.handle_callback(chat.id if chat else None, query.data)
+        reply = await asyncio.to_thread(
+            channel.handle_callback, chat.id if chat else None, query.data
+        )
         if reply is not None and query.message is not None:
             html, markup = render(reply)
             await context.bot.send_message(

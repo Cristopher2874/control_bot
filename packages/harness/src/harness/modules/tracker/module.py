@@ -128,7 +128,7 @@ class TrackerModule(Module):
             return Reply(f"{habit.label}: answer yes or no.")
         event = self.ctx.event(
             self.name, "check", habit.key, value=intent.value, note=intent.note,
-            source=intent.source, ts=intent.ts,
+            source=intent.source, ts=intent.ts, day=intent.day,
         )
         self.ctx.record(event)
         done, total = self.score(event.day)
